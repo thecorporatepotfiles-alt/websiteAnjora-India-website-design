@@ -28,3 +28,4 @@ pnpm-debug.log*
 
 # local preview screenshots
 /preview/
+/.build-check/

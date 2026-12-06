@@ -31,10 +31,11 @@ export default defineConfig({
     inlineStylesheets: 'auto',
   },
 
-  // Node adapter in middleware mode: `server.mjs` wraps it to add security and
-  // caching headers to every response (static files included). To deploy on
-  // Vercel / Netlify / Cloudflare instead, swap the adapter (see README).
-  adapter: node({ mode: 'middleware' }),
+  // Node adapter (standalone). `server.mjs` wraps its request handler to add
+  // security, CSP and caching headers to every response (static files
+  // included). To deploy on Vercel / Netlify / Cloudflare instead, swap the
+  // adapter (see README).
+  adapter: node({ mode: 'standalone' }),
 
   integrations: [
     sitemap({
@@ -151,13 +152,24 @@ export default defineConfig({
   },
 
   security: {
+    // Reject cross-site form posts to on-demand routes (CSRF protection).
     checkOrigin: true,
+    // Behind a proxy/CDN, Astro only trusts X-Forwarded-Host / -Proto / -For
+    // for these hosts. Needed for correct origin checks and per-visitor rate
+    // limiting. Add any other production hostname here.
+    allowedDomains: [
+      { hostname: 'anjoraindia.com', protocol: 'https' },
+      { hostname: 'www.anjoraindia.com', protocol: 'https' },
+    ],
   },
 
   vite: {
     build: {
       // three.js is code-split and only fetched on capable devices.
       chunkSizeWarningLimit: 800,
+      // Never inline scripts into HTML: every script is an external, hashed
+      // file, so the Content-Security-Policy can forbid inline scripts.
+      assetsInlineLimit: 0,
     },
   },
 });

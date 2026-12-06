@@ -30,14 +30,14 @@ export const site = {
   ],
 
   contact: {
-    /** TODO(launch): confirm the public enquiry inbox. */
-    email: 'hello@anjoraindia.com',
-    /** TODO(launch): real phone number, as shown to visitors. */
-    phoneDisplay: '+91 00000 00000',
-    /** TODO(launch): same number in E.164 format for tel: links. */
-    phoneE164: '+910000000000',
-    /** TODO(launch): WhatsApp Business number — digits only, with country code. */
-    whatsappNumber: '910000000000',
+    /** Public enquiry inbox (Google Workspace). */
+    email: 'inquiry@anjoraindia.com',
+    /** Phone number as shown to visitors. */
+    phoneDisplay: '+91 82503 77707',
+    /** Same number in E.164 format for tel: links. */
+    phoneE164: '+918250377707',
+    /** WhatsApp number — digits only, with country code (used for wa.me links). */
+    whatsappNumber: '918250377707',
     /** Pre-filled WhatsApp greeting. */
     whatsappGreeting: "Hello ANJORA INDIA! I'd like to talk about my brand.",
     /** Shown in the footer and contact page. Add a city once confirmed. */
