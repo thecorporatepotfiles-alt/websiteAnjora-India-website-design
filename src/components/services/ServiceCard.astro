@@ -1,0 +1,394 @@
+---
+/**
+ * <ServiceCard service={entry} /> — the premium interactive service card.
+ * Renders an <li>, so place it inside <ServiceGrid> (or any role="list").
+ *
+ * The whole card is clickable through a stretched link on the title, so the
+ * link's accessible name stays short ("Meta Advertising") while the full card
+ * is a target. Adapts to its surface through the semantic tokens.
+ *
+ * Fine pointers: a subtle 3D tilt toward the pointer (max 5°, damped) and a
+ * saffron light that follows it — see src/scripts/services/card-tilt.ts.
+ * Keyboard focus shows the same highlighted state. Touch: a clean press.
+ */
+import Icon from '@/components/ui/Icon.astro';
+import { serviceCategories } from '@/data/services-meta';
+import { pad2, serviceHref, serviceIcon, type Service } from './service-utils';
+
+interface Props {
+  service: Service;
+  headingLevel?: 'h2' | 'h3' | 'h4';
+  /** Reveal on scroll (rise). */
+  reveal?: boolean;
+  /** Reveal delay in ms (use small column-based values in grids). */
+  delay?: number;
+}
+
+const { service, headingLevel = 'h3', reveal = true, delay = 0 } = Astro.props;
+const { id, data } = service;
+const Heading = headingLevel;
+const href = serviceHref(id);
+const category = serviceCategories[data.category].label;
+---
+
+<li
+  class="svc-item"
+  data-svc-item
+  data-category={data.category}
+  data-reveal={reveal ? '' : undefined}
+  style={reveal && delay ? `--reveal-delay:${delay}` : undefined}
+>
+  <article class="svc-card" data-svc-card>
+    <span class="svc-card__glow" data-svc-glow aria-hidden="true"></span>
+    <span class="svc-card__edge" aria-hidden="true"></span>
+
+    <div class="svc-card__head">
+      <span class="svc-card__icon" aria-hidden="true">
+        <span class="svc-card__ring"></span>
+        <Icon name={serviceIcon(data.icon)} size={26} />
+      </span>
+      <span class="svc-card__num" aria-hidden="true">{pad2(data.order)}</span>
+    </div>
+
+    <div class="svc-card__body">
+      <p class="svc-card__cat">{category}</p>
+      <Heading class="svc-card__title">
+        <a class="svc-card__link" href={href} data-astro-prefetch>{data.shortTitle}</a>
+      </Heading>
+      <p class="svc-card__summary">{data.summary}</p>
+    </div>
+
+    <div class="svc-card__foot">
+      <span class="svc-card__explore" aria-hidden="true">
+        Explore
+        <Icon name="arrow-right" size={16} />
+      </span>
+    </div>
+  </article>
+</li>
+
+<script>
+  import { initCardTilt } from '@/scripts/services/card-tilt';
+  initCardTilt();
+</script>
+
+<style>
+  .svc-item {
+    display: flex;
+    min-inline-size: 0;
+  }
+
+  .svc-card {
+    --pad: clamp(1.25rem, 1rem + 0.7vw, 1.75rem);
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    inline-size: 100%;
+    padding: var(--pad);
+    background: var(--bg-raised);
+    border: 1px solid var(--line-color);
+    overflow: hidden;
+    transform-origin: 50% 50%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Saffron hairline frame — fades in on the active card. */
+  .svc-card::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    z-index: 2;
+    border: 1px solid rgb(229 138 36 / 0.55);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--dur-1) var(--ease-out);
+  }
+
+  /* Promote layers only while the pointer is over the card. */
+  .svc-card.is-pointer,
+  .svc-card.is-pointer .svc-card__glow {
+    will-change: transform;
+  }
+
+  /* Light that follows the pointer (moved with transform only). */
+  .svc-card__glow {
+    position: absolute;
+    z-index: -1;
+    inset-block-start: 14%;
+    inset-inline-start: 82%;
+    inline-size: 26rem;
+    block-size: 26rem;
+    margin: -13rem 0 0 -13rem;
+    border-radius: 50%;
+    background: radial-gradient(
+      closest-side,
+      rgb(229 138 36 / var(--glow-a, 0.2)),
+      rgb(229 138 36 / calc(var(--glow-a, 0.2) * 0.3)) 55%,
+      transparent
+    );
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--dur-2) var(--ease-out);
+  }
+
+  :global(.surface-ivory) .svc-card__glow,
+  :global(.surface-white) .svc-card__glow {
+    --glow-a: 0.16;
+  }
+
+  /* The level line: a 2px saffron rule drawn across the top edge. */
+  .svc-card__edge {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 3;
+    block-size: var(--line);
+    background: var(--c-saffron);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform var(--dur-2) var(--ease-out);
+  }
+
+  .svc-card__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .svc-card__icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: 3.5rem;
+    block-size: 3.5rem;
+    border-radius: 50%;
+    border: 1px solid var(--line-color);
+    color: var(--fg);
+  }
+
+  /* The sun ring settles around the icon. */
+  .svc-card__ring {
+    position: absolute;
+    inset: -1px;
+    border-radius: 50%;
+    border: 3px solid var(--c-saffron);
+    opacity: 0;
+    transform: scale(0.72);
+    transition:
+      opacity var(--dur-1) var(--ease-out),
+      transform var(--dur-2) var(--ease-out);
+  }
+
+  .svc-card__num {
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0.06em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    padding-block-start: 0.25rem;
+    color: var(--detail);
+  }
+
+  .svc-card__body {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .svc-card__body > .svc-card__cat {
+    margin-block-end: calc(var(--space-1) * -1);
+  }
+
+  .svc-card__title {
+    font-family: var(--font-display);
+    font-size: var(--fs-h4);
+    font-weight: var(--fw-semibold);
+    line-height: 1.22;
+    letter-spacing: -0.01em;
+    color: var(--fg);
+    text-wrap: balance;
+  }
+
+  .svc-card__link {
+    color: inherit;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Stretched link: the whole card is the target. */
+  .svc-card__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+  }
+
+  .svc-card__link:focus-visible {
+    outline: none;
+  }
+
+  .svc-card:has(.svc-card__link:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  @supports not selector(:has(*)) {
+    .svc-card__link:focus-visible::after {
+      outline: 2px solid var(--focus);
+      outline-offset: -4px;
+    }
+  }
+
+  .svc-card__summary {
+    font-size: var(--fs-small);
+    line-height: 1.6;
+    color: var(--fg-muted);
+  }
+
+  .svc-card__cat {
+    font-size: 0.6875rem;
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0.16em;
+    line-height: 1.4;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+
+  .svc-card__foot {
+    display: flex;
+    align-items: center;
+    margin-block-start: auto;
+    padding-block-start: var(--space-4);
+    border-block-start: 1px solid var(--line-color);
+  }
+
+  /* "Explore" chip — a saffron fill rises behind it, its edge cut at the
+     slope of the A (≈32° from upright). */
+  .svc-card__explore {
+    --h: 2.25rem;
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    block-size: var(--h);
+    margin-inline-start: -0.75rem;
+    padding-inline: 0.75rem calc(var(--h) * var(--slope-ratio) + 0.5rem);
+    overflow: hidden;
+    font-size: 0.875rem;
+    font-weight: var(--fw-bold);
+    letter-spacing: 0.01em;
+    color: var(--fg);
+    transition: color var(--dur-1) var(--ease-out);
+  }
+
+  .svc-card__explore::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--c-saffron);
+    clip-path: polygon(0 0, calc(100% - var(--h) * var(--slope-ratio)) 0, 100% 100%, 0 100%);
+    transform: translateY(101%);
+    transition: transform var(--dur-1) var(--ease-out);
+  }
+
+  .svc-card__explore :global(.icon) {
+    transition: transform var(--dur-1) var(--ease-out);
+  }
+
+  /* ---- Active state: hover (pointer) and keyboard focus ------------------ */
+  .svc-card:is(:hover, :focus-within)::after {
+    opacity: 1;
+  }
+
+  .svc-card:is(:hover, :focus-within) .svc-card__glow {
+    opacity: 1;
+  }
+
+  .svc-card:is(:hover, :focus-within) .svc-card__edge {
+    transform: scaleX(1);
+  }
+
+  .svc-card:is(:hover, :focus-within) .svc-card__ring {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .svc-card:is(:hover, :focus-within) .svc-card__explore {
+    color: var(--c-charcoal);
+  }
+
+  .svc-card:is(:hover, :focus-within) .svc-card__explore::before {
+    transform: translateY(0);
+  }
+
+  .svc-card:is(:hover, :focus-within) .svc-card__explore :global(.icon) {
+    transform: translateX(0.25rem);
+  }
+
+  /* ---- Small screens: a compact card, icon beside the copy -------------- */
+  @media (max-width: 39.99em) {
+    .svc-card {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: var(--space-4);
+      row-gap: var(--space-3);
+      align-items: start;
+      padding: 1.25rem 1.25rem 1rem;
+    }
+
+    .svc-card__head {
+      display: contents;
+    }
+
+    .svc-card__icon {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+      inline-size: 3rem;
+      block-size: 3rem;
+    }
+
+    .svc-card__num {
+      position: absolute;
+      inset-block-start: 1.25rem;
+      inset-inline-end: 1.25rem;
+      padding: 0;
+      font-size: 0.8125rem;
+    }
+
+    .svc-card__body {
+      grid-column: 2;
+      gap: var(--space-2);
+      padding-inline-end: 1.5rem;
+    }
+
+    .svc-card__body > .svc-card__cat {
+      margin-block-end: 0;
+    }
+
+    .svc-card__foot {
+      grid-column: 2;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+  }
+
+  /* ---- Touch: no tilt, a clean pressed state ----------------------------- */
+  @media (hover: none) {
+    .svc-card {
+      transition: transform var(--dur-micro) var(--ease-out);
+    }
+
+    .svc-card:active {
+      transform: scale(0.985);
+    }
+
+    .svc-card:active .svc-card__edge {
+      transform: scaleX(1);
+    }
+  }
+</style>

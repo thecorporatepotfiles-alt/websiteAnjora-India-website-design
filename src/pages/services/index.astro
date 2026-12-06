@@ -1,8 +1,136 @@
 ---
-/** STUB — to be implemented. */
+/**
+ * /services/ — every service, filterable by category.
+ * Without JavaScript all cards show and the filter stays hidden.
+ */
+import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PageHero from '@/components/sections/PageHero.astro';
+import CtaBand from '@/components/sections/CtaBand.astro';
+import Icon from '@/components/ui/Icon.astro';
+import ServiceCard from '@/components/services/ServiceCard.astro';
+import ServiceCtaTile from '@/components/services/ServiceCtaTile.astro';
+import ServiceFilter from '@/components/services/ServiceFilter.astro';
+import ServiceGrid from '@/components/services/ServiceGrid.astro';
+import ApproachStrip from '@/components/services/ApproachStrip.astro';
+import { numberWord, serviceHref, sortServices } from '@/components/services/service-utils';
+import { ctas, site } from '@/config/site';
+import { breadcrumbSchema, webPageSchema } from '@/lib/seo/schema';
+
+const services = sortServices(await getCollection('services'));
+const path = '/services/';
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Services', path },
+];
+
+const fullTitle = `Marketing, Advertising & Branding Services | ${site.name}`;
+const description =
+  'Social media, Meta and Google advertising, influencer and content marketing, design, video, campaigns, branding and event creative from ANJORA INDIA.';
+
+const itemList = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: `${site.name} services`,
+  numberOfItems: services.length,
+  itemListOrder: 'https://schema.org/ItemListOrderAscending',
+  itemListElement: services.map((s, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: s.data.title,
+    url: new URL(serviceHref(s.id), site.url).href,
+  })),
+};
+
+const jsonLd = [
+  webPageSchema({ name: fullTitle, description, path, type: 'CollectionPage' }),
+  breadcrumbSchema(crumbs),
+  itemList,
+];
 ---
-<BaseLayout title="Services">
-  <PageHero eyebrow="What we do" title="Services" crumbs={[{ name: 'Home', path: '/' }, { name: 'Services', path: Astro.url.pathname }]} />
+
+<BaseLayout fullTitle={fullTitle} description={description} jsonLd={jsonLd}>
+  <PageHero
+    eyebrow="Services"
+    title="Marketing, advertising, branding & creative."
+    upper
+    lead="Specialist services across social media, performance advertising, content, design, brand identity and events, planned together and delivered by one team. Choose one, or let us shape the right combination for your brand."
+    crumbs={crumbs}
+  >
+    <a class="btn btn--primary" href={ctas.startProject.href}>
+      {ctas.startProject.label}
+      <Icon name="arrow-right" size={20} />
+    </a>
+    <a class="btn btn--secondary" href="/our-approach/">
+      How we work
+      <Icon name="arrow-up-right" size={20} />
+    </a>
+  </PageHero>
+
+  <section class="section surface-ivory svc-catalogue" aria-labelledby="catalogue-title">
+    <div class="container">
+      <div class="svc-catalogue__head">
+        <div class="svc-catalogue__intro">
+          <p class="eyebrow eyebrow--ring" data-reveal="fade">What we do</p>
+          <h2 id="catalogue-title" class="t-h2 t-upper svc-catalogue__title" data-reveal>
+            {numberWord(services.length)} services. One team.
+          </h2>
+        </div>
+        <div class="svc-catalogue__filter" data-reveal style="--reveal-delay:120">
+          <ServiceFilter target="services-catalogue" services={services} />
+        </div>
+      </div>
+
+      <ServiceGrid id="services-catalogue" columns="4" label="Services">
+        {services.map((service, i) => <ServiceCard service={service} delay={(i % 4) * 70} />)}
+        <ServiceCtaTile
+          tone="charcoal"
+          title="Need more than one?"
+          text="Most brands need a combination. Tell us where you want to go and we will recommend the right mix."
+          primary={ctas.startProject}
+          secondary={ctas.talk}
+          delay={(services.length % 4) * 70}
+        />
+      </ServiceGrid>
+    </div>
+  </section>
+
+  <ApproachStrip
+    surface="white"
+    id="how-we-work"
+    eyebrow="How we work"
+    title="Discover. Strategise. Create. Grow."
+    lead="Whichever services you choose, the work follows the same clear process, so you always know what happens next and why."
+  />
+
+  <CtaBand
+    title="Let's build what your brand needs."
+    text="Tell us about your goals and we will recommend the right services, the right order and a clear plan to get there."
+  />
 </BaseLayout>
+
+<style>
+  .svc-catalogue__head {
+    display: grid;
+    gap: var(--space-6);
+    margin-block-end: clamp(2rem, 1.25rem + 3vw, 3.5rem);
+  }
+
+  .svc-catalogue__intro {
+    display: grid;
+    gap: var(--space-4);
+    align-content: start;
+  }
+
+  .svc-catalogue__title {
+    max-inline-size: 14ch;
+  }
+
+  @media (min-width: 64em) {
+    .svc-catalogue__head {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--space-8);
+      align-items: end;
+    }
+  }
+</style>

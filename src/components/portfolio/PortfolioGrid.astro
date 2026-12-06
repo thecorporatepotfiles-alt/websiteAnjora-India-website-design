@@ -1,0 +1,50 @@
+---
+/**
+ * <PortfolioGrid entries={…} /> — published case studies as a responsive grid
+ * (1 column → 2 from 48em → 3 from 64em). Used on /portfolio/ and by the home
+ * teaser once real work is published.
+ */
+import PortfolioCard from './PortfolioCard.astro';
+import type { PortfolioEntry } from './portfolio';
+
+interface Props {
+  entries: PortfolioEntry[];
+  level?: 'h2' | 'h3';
+  /** Number of leading covers to load eagerly. */
+  eager?: number;
+  class?: string;
+}
+
+const { entries, level = 'h3', eager = 0, class: className } = Astro.props;
+---
+
+<ul role="list" class:list={['pf-grid', className]}>
+  {
+    entries.map((entry, i) => (
+      <li>
+        <PortfolioCard entry={entry} level={level} eager={i < eager} delay={(i % 3) * 80} />
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .pf-grid {
+    display: grid;
+    gap: clamp(2.5rem, 1.5rem + 3vw, 4rem) var(--grid-gap);
+    list-style: none;
+    padding: 0;
+  }
+
+  @media (min-width: 48em) {
+    .pf-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64em) {
+    .pf-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

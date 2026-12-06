@@ -1,0 +1,402 @@
+---
+/**
+ * <HeroBadge /> — the brand symbol in 3D, drawn as flat SVG.
+ *
+ * An exact projection (computed at build time) of the same solids the WebGL
+ * scene renders: the saffron disc as a coin, the charcoal AN standing proud of
+ * its face and the purple triangle, with floating brand elements around it.
+ * Front faces keep the exact brand colours; only the sides are shaded.
+ *
+ * This is the visual on phones, tablets, with reduced motion, without WebGL
+ * and before three.js has loaded. On capable desktops the canvas crossfades
+ * over it in the same pose and position.
+ *
+ * Intro (guidelines p.11): a point of saffron light → it opens into the sun →
+ * the AN rises, then the triangle lands. The badge then holds still before a
+ * gentle float. Nothing spins or bounces.
+ */
+import {
+  AN_SHAPE,
+  DEPTH,
+  FLOATERS,
+  FRONT,
+  HALO,
+  INTRO,
+  LEVEL,
+  MOTES,
+  POSE,
+  SIDE_ALBEDO,
+  TRIANGLE_SHAPE,
+  VIEW_HALF,
+  circle,
+  floaterContours,
+  perspective,
+  type Vec3,
+} from '@/scripts/hero/pose';
+import { eulerXYZ, facesBounds, prismFaces, projectPoint, type Face } from '@/scripts/hero/projection';
+
+/** SVG units per world unit: the logo's own 142 × 142 badge space. */
+const S = 71;
+const BOX = VIEW_HALF * S; // half-size of the visual box in SVG units
+const pct = (v: number) => `${Math.round(v * 1000) / 1000}%`;
+
+const pose = eulerXYZ([POSE.rx, POSE.ry, 0]);
+const at = { R: pose, t: [0, 0, 0] as Vec3, scale: S };
+
+const discFaces = prismFaces([circle(1, 128)], -DEPTH.disc, 0, at, FRONT.saffron, SIDE_ALBEDO.saffron);
+const anFaces = prismFaces([AN_SHAPE], 0, DEPTH.an, at, FRONT.charcoal, SIDE_ALBEDO.charcoal);
+const triFaces = prismFaces([TRIANGLE_SHAPE], 0, DEPTH.triangle, at, FRONT.purple, SIDE_ALBEDO.purple);
+const discFront = discFaces[discFaces.length - 1];
+
+// Symmetrical viewBox around the badge centre (the world origin).
+const b = facesBounds([...discFaces, ...anFaces, ...triFaces]);
+const half = Math.ceil(Math.max(-b.minX, b.maxX, -b.minY, b.maxY)) + 2;
+const badgeWidth = ((2 * half) / (2 * BOX)) * 100; // % of the visual box
+
+// Centroid of the triangle's front face (it lands about this point).
+const triFront = triFaces[triFaces.length - 1];
+const triBounds = facesBounds([triFront]);
+const triCx = Math.round(((triBounds.minX + triBounds.maxX) / 2) * 100) / 100;
+const triCy = Math.round(((triBounds.minY + triBounds.maxY) / 2) * 100) / 100;
+
+// Floating brand elements, each in its own small SVG positioned in the box.
+const floaters = FLOATERS.map((f, i) => {
+  const faces = prismFaces(
+    floaterContours(f),
+    -f.depth / 2,
+    f.depth / 2,
+    { R: eulerXYZ(f.rot), t: f.pos, scale: S },
+    FRONT[f.finish],
+    SIDE_ALBEDO[f.finish],
+  );
+  const fb = facesBounds(faces);
+  const pad = 1;
+  return {
+    id: f.id,
+    front: f.pos[2] > 0,
+    faces,
+    viewBox: `${fb.minX - pad} ${fb.minY - pad} ${fb.width + pad * 2} ${fb.height + pad * 2}`,
+    style: [
+      `left:${pct(((fb.minX - pad + BOX) / (2 * BOX)) * 100)}`,
+      `top:${pct(((fb.minY - pad + BOX) / (2 * BOX)) * 100)}`,
+      `width:${pct(((fb.width + pad * 2) / (2 * BOX)) * 100)}`,
+      `--amp:${((f.bob.amp / (2 * VIEW_HALF)) * 100).toFixed(3)}cqw`,
+      `--dur:${(f.bob.period / 2).toFixed(2)}s`,
+      `--n:${i}`,
+    ].join(';'),
+  };
+});
+
+// Fine gold detail: the hairline sun ring behind the badge and a level line below it.
+const haloR = HALO.radius * perspective(HALO.z) * S;
+const [lx1, ly] = projectPoint([-LEVEL.half, LEVEL.y, LEVEL.z], S);
+const [lx2] = projectPoint([LEVEL.half, LEVEL.y, LEVEL.z], S);
+const motes = MOTES.map(([x, y, z, size], i) => {
+  const [mx, my] = projectPoint([x, y, z], S);
+  return {
+    style: `left:${pct(((mx + BOX) / (2 * BOX)) * 100)};top:${pct(((my + BOX) / (2 * BOX)) * 100)};--s:${size}px;--n:${i}`,
+  };
+});
+
+const timing = [
+  `--t-spark:${INTRO.spark}s`,
+  `--t-disc:${INTRO.disc}s`,
+  `--t-letters:${INTRO.letters}s`,
+  `--t-triangle:${INTRO.triangle}s`,
+  `--t-life:${INTRO.life}s`,
+].join(';');
+
+const seam = (f: Face) => (f.seam ? { stroke: f.fill, 'stroke-width': 0.6, 'stroke-linejoin': 'round' as const } : {});
+---
+
+<div class="hb" aria-hidden="true" style={timing}>
+  <svg class="hb__details" viewBox={`${-BOX} ${-BOX} ${BOX * 2} ${BOX * 2}`} focusable="false">
+    <defs>
+      <linearGradient id="hb-level" gradientUnits="userSpaceOnUse" x1={lx1} y1="0" x2={lx2} y2="0">
+        <stop offset="0" stop-color="#C49A55" stop-opacity="0" />
+        <stop offset="0.3" stop-color="#C49A55" stop-opacity="0.7" />
+        <stop offset="0.7" stop-color="#C49A55" stop-opacity="0.7" />
+        <stop offset="1" stop-color="#C49A55" stop-opacity="0" />
+      </linearGradient>
+    </defs>
+    <g class="hb__halo">
+      <circle r={haloR.toFixed(2)} fill="none" stroke="#C49A55" stroke-opacity="0.32" stroke-width="1" vector-effect="non-scaling-stroke" />
+    </g>
+    <g class="hb__level">
+      <line x1={lx1.toFixed(2)} y1={ly.toFixed(2)} x2={lx2.toFixed(2)} y2={ly.toFixed(2)} stroke="url(#hb-level)" stroke-width="1" vector-effect="non-scaling-stroke" />
+    </g>
+  </svg>
+
+  {motes.map((m) => <span class="hb__mote" style={m.style} />)}
+
+  {
+    floaters
+      .filter((f) => !f.front)
+      .map((f) => (
+        <span class="hb__floater" style={f.style} data-floater={f.id}>
+          <svg viewBox={f.viewBox} focusable="false">
+            {f.faces.map((face) => (
+              <path d={face.d} fill={face.fill} {...seam(face)} />
+            ))}
+          </svg>
+        </span>
+      ))
+  }
+
+  <div class="hb__badge" style={`width:${pct(badgeWidth)};left:${pct(50 - badgeWidth / 2)};top:${pct(50 - badgeWidth / 2)}`} data-hero-badge data-units={((2 * half) / S).toFixed(4)}>
+    <div class="hb__float">
+      <svg class="hb__svg" viewBox={`${-half} ${-half} ${half * 2} ${half * 2}`} focusable="false">
+        <defs>
+          <radialGradient id="hb-spark-light">
+            <stop offset="0" stop-color="#E58A24" stop-opacity="1" />
+            <stop offset="0.18" stop-color="#E58A24" stop-opacity="0.85" />
+            <stop offset="1" stop-color="#E58A24" stop-opacity="0" />
+          </radialGradient>
+          <clipPath id="hb-face">
+            <path d={discFront.d} />
+          </clipPath>
+        </defs>
+
+        <g class="hb__disc">
+          {discFaces.map((face) => <path d={face.d} fill={face.fill} {...seam(face)} />)}
+        </g>
+
+        <g clip-path="url(#hb-face)">
+          <g class="hb__an">
+            {anFaces.map((face) => <path d={face.d} fill={face.fill} {...seam(face)} />)}
+          </g>
+        </g>
+
+        <g transform={`translate(${triCx} ${triCy})`}>
+          <g class="hb__tri" data-hero-intro-last>
+            <g transform={`translate(${-triCx} ${-triCy})`}>
+              {triFaces.map((face) => <path d={face.d} fill={face.fill} {...seam(face)} />)}
+            </g>
+          </g>
+        </g>
+
+        <g class="hb__spark">
+          <circle r="30" fill="url(#hb-spark-light)" />
+          <circle r="3.2" fill="#E58A24" />
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  {
+    floaters
+      .filter((f) => f.front)
+      .map((f) => (
+        <span class="hb__floater" style={f.style} data-floater={f.id}>
+          <svg viewBox={f.viewBox} focusable="false">
+            {f.faces.map((face) => (
+              <path d={face.d} fill={face.fill} {...seam(face)} />
+            ))}
+          </svg>
+        </span>
+      ))
+  }
+</div>
+
+<style>
+  .hb {
+    position: relative;
+    inline-size: 100%;
+    aspect-ratio: 1;
+    container-type: inline-size;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .hb svg {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    overflow: visible;
+  }
+
+  .hb__details {
+    position: absolute;
+    inset: 0;
+    block-size: 100%;
+  }
+
+  .hb__badge {
+    position: absolute;
+    aspect-ratio: 1;
+  }
+
+  .hb__floater {
+    position: absolute;
+    display: block;
+  }
+
+  /* The point of light exists only during the intro: never over the finished logo. */
+  .hb__spark {
+    opacity: 0;
+  }
+
+  .hb__mote {
+    position: absolute;
+    inline-size: var(--s);
+    block-size: var(--s);
+    margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+    border-radius: 50%;
+    background: var(--c-gold);
+    opacity: 0.55;
+  }
+
+  /* ---- Intro: point of light → the sun opens → AN rises → triangle lands --- */
+  @media (prefers-reduced-motion: no-preference) {
+    .hb__spark {
+      animation: hb-spark 1s var(--ease-out) var(--t-spark) both;
+    }
+
+    .hb__disc {
+      animation: hb-open var(--dur-3) var(--ease-out) var(--t-disc) both;
+    }
+
+    .hb__an {
+      animation: hb-rise 0.7s var(--ease-out) var(--t-letters) both;
+    }
+
+    .hb__tri {
+      animation: hb-land var(--dur-2) var(--ease-out) var(--t-triangle) both;
+    }
+
+    .hb__halo {
+      animation: hb-halo 1.2s var(--ease-out) calc(var(--t-disc) + 0.2s) both;
+    }
+
+    .hb__level {
+      animation: hb-level 1s var(--ease-out) calc(var(--t-disc) + 0.1s) both;
+    }
+
+    .hb__floater svg {
+      animation: hb-floater-in var(--dur-3) var(--ease-out) calc(var(--t-letters) + 0.15s + var(--n) * 0.1s) both;
+    }
+
+    .hb__mote {
+      animation: hb-mote-in 1.2s var(--ease-out) calc(var(--t-letters) + 0.4s + var(--n) * 0.08s) both;
+    }
+
+    /* Subtle life once the finished badge has held still. */
+    .hb__float {
+      --amp: 1.4cqw;
+      animation: hb-float 3.6s var(--ease-in-out) var(--t-life) infinite alternate;
+    }
+
+    .hb__floater {
+      animation: hb-float var(--dur) var(--ease-in-out) infinite alternate;
+      animation-delay: calc(var(--t-life) + var(--n) * 0.35s);
+    }
+  }
+
+  @keyframes hb-spark {
+    0% {
+      transform: scale(0);
+      opacity: 0;
+    }
+    35% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    65% {
+      transform: scale(1.15);
+      opacity: 1;
+    }
+    100% {
+      transform: scale(2.4);
+      opacity: 0;
+    }
+  }
+
+  @keyframes hb-open {
+    from {
+      transform: scale(0.04);
+      opacity: 0;
+    }
+    10% {
+      opacity: 1;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
+
+  @keyframes hb-rise {
+    from {
+      transform: translateY(20px);
+      opacity: 0;
+    }
+    45% {
+      opacity: 1;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
+
+  @keyframes hb-land {
+    from {
+      transform: translateY(-12px) scale(1.3);
+      opacity: 0;
+    }
+    50% {
+      opacity: 1;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
+
+  @keyframes hb-halo {
+    from {
+      transform: scale(0.86);
+      opacity: 0;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
+
+  @keyframes hb-level {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: none;
+    }
+  }
+
+  @keyframes hb-floater-in {
+    from {
+      transform: translateY(18%);
+      opacity: 0;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
+
+  @keyframes hb-mote-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+
+  @keyframes hb-float {
+    from {
+      translate: 0 0;
+    }
+    to {
+      translate: 0 calc(var(--amp) * -1);
+    }
+  }
+</style>

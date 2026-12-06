@@ -1,0 +1,91 @@
+---
+/**
+ * <EnquiryForm /> — the shell shared by the contact and project forms.
+ *
+ * Works without JavaScript: a plain multipart POST to /api/enquiry/ that
+ * redirects to /thank-you/ (or back here with ?error=). With JavaScript,
+ * src/scripts/forms.ts validates inline, submits with fetch and swaps the
+ * form for the success panel.
+ */
+import { ENQUIRY_ENDPOINT, type FormType } from '@/lib/forms/options';
+import FormAlerts from './FormAlerts.astro';
+import FormSuccess from './FormSuccess.astro';
+import SpamGuard from './SpamGuard.astro';
+import SubmitButton from './SubmitButton.astro';
+
+interface Props {
+  formType: FormType;
+  id: string;
+  /** Accessible name for the form (id of a visible heading). */
+  labelledBy?: string;
+  submitLabel: string;
+  submitNote?: string;
+  successTitle?: string;
+  successText: string;
+  successAgainLabel?: string;
+  whatsappMessage?: string;
+}
+
+const {
+  formType,
+  id,
+  labelledBy,
+  submitLabel,
+  submitNote,
+  successTitle,
+  successText,
+  successAgainLabel,
+  whatsappMessage,
+} = Astro.props;
+---
+
+<div class="enquiry" data-enquiry>
+  <form
+    class="enquiry__form"
+    id={id}
+    method="post"
+    action={ENQUIRY_ENDPOINT}
+    enctype="multipart/form-data"
+    accept-charset="utf-8"
+    aria-labelledby={labelledBy}
+    data-enquiry-form={formType}
+  >
+    <FormAlerts id={id} whatsappMessage={whatsappMessage} />
+
+    <p class="enquiry__required">All fields are required unless marked optional.</p>
+
+    <slot />
+
+    <SpamGuard formType={formType} id={id} />
+
+    <SubmitButton label={submitLabel} note={submitNote} />
+
+    <p class="sr-only" role="status" data-form-status></p>
+  </form>
+
+  <FormSuccess
+    id={id}
+    title={successTitle}
+    text={successText}
+    whatsappMessage={whatsappMessage}
+    againLabel={successAgainLabel}
+  />
+</div>
+
+<script>
+  import { initEnquiryForms } from '@/scripts/forms';
+  initEnquiryForms();
+</script>
+
+<style>
+  .enquiry__form {
+    position: relative;
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .enquiry__required {
+    font-size: var(--fs-small);
+    color: var(--fg-muted);
+  }
+</style>

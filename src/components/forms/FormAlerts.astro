@@ -1,0 +1,207 @@
+---
+/**
+ * <FormAlerts /> — the two message areas at the top of every enquiry form.
+ *
+ *  · Error summary (JavaScript): lists invalid fields as links on submit and
+ *    takes focus, so keyboard and screen-reader users land on it.
+ *  · Submission alert: why the server could not accept the enquiry, with the
+ *    WhatsApp and email fallbacks. Without JavaScript the API redirects back
+ *    to …?error=<code>#enquiry-error-<code>, and CSS :target shows the right
+ *    message. With JavaScript the client script shows it.
+ */
+import Icon from '@/components/ui/Icon.astro';
+import { mailtoUrl, whatsappUrl } from '@/lib/contact';
+import { ERROR_CODES, ERROR_MESSAGES } from '@/lib/forms/messages';
+
+interface Props {
+  id: string;
+  whatsappMessage?: string;
+}
+
+const { id, whatsappMessage } = Astro.props;
+
+const NETWORK = {
+  title: 'We could not reach our server.',
+  text: 'Please check your connection and try again, or reach us on WhatsApp or by email.',
+};
+---
+
+<div class="form-summary" id={`${id}-summary`} tabindex="-1" aria-labelledby={`${id}-summary-title`} data-summary hidden>
+  <p class="form-summary__title" id={`${id}-summary-title`}>
+    <Icon name="alert" size={20} accent={false} />
+    <span data-summary-title>Please check the following:</span>
+  </p>
+  <ul class="form-summary__list" role="list" data-summary-list></ul>
+</div>
+
+<div class="form-alert" id={`${id}-alert`} role="alert" tabindex="-1" data-alert>
+  <span class="form-alert__icon" aria-hidden="true"><Icon name="alert" size={22} accent={false} /></span>
+  <div class="form-alert__body">
+    {
+      ERROR_CODES.map((code) => (
+        <div class="form-alert__msg" id={`enquiry-error-${code}`} data-alert-msg={code}>
+          <p class="form-alert__title">{ERROR_MESSAGES[code].title}</p>
+          <p class="form-alert__text">{ERROR_MESSAGES[code].text}</p>
+        </div>
+      ))
+    }
+    <div class="form-alert__msg" id="enquiry-error-network" data-alert-msg="network">
+      <p class="form-alert__title">{NETWORK.title}</p>
+      <p class="form-alert__text">{NETWORK.text}</p>
+    </div>
+    <p class="form-alert__fallback">
+      <a class="link" href={whatsappUrl(whatsappMessage)} target="_blank" rel="noopener" data-track="whatsapp_click">
+        <Icon name="whatsapp" size={18} />WhatsApp us<span class="sr-only"> (opens in a new tab)</span>
+      </a>
+      <a class="link" href={mailtoUrl('Enquiry from anjoraindia.com')} data-track="email_click">
+        <Icon name="mail" size={18} />Email us
+      </a>
+    </p>
+  </div>
+</div>
+
+<style>
+  /* ---- Error summary --------------------------------------------------- */
+  .form-summary {
+    display: grid;
+    gap: 0.75rem;
+    padding: 1.25rem 1.25rem 1.25rem 1.5rem;
+    border: 1px solid var(--line-color);
+    border-inline-start: 4px solid var(--c-error);
+    background: var(--bg-raised);
+    animation: alert-settle var(--dur-2) var(--ease-out) both;
+  }
+
+  .form-summary:focus-visible,
+  .form-alert:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  .form-summary:focus:not(:focus-visible),
+  .form-alert:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  .form-summary__title {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    font-weight: var(--fw-semibold);
+    color: var(--error-text);
+  }
+
+  .form-summary__list {
+    display: grid;
+    gap: 0.25rem;
+    padding-inline-start: calc(20px + 0.625rem);
+  }
+
+  .form-summary__list :global(a) {
+    display: inline-flex;
+    min-block-size: 2.75rem;
+    align-items: center;
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+    color: var(--fg);
+    text-decoration: underline;
+    text-decoration-color: var(--c-error);
+    text-underline-offset: 0.2em;
+  }
+
+  .form-summary__list :global(a:hover) {
+    text-decoration-thickness: 2px;
+  }
+
+  /* ---- Submission alert ------------------------------------------------ */
+  .form-alert {
+    display: none;
+    grid-template-columns: auto 1fr;
+    gap: 0.875rem;
+    padding: 1.25rem 1.25rem 1.25rem 1.25rem;
+    border: 1px solid var(--line-color);
+    border-inline-start: 4px solid var(--c-saffron);
+    background: var(--bg-raised);
+    animation: alert-settle var(--dur-2) var(--ease-out) both;
+  }
+
+  .form-alert__icon {
+    color: var(--fg);
+    padding-block-start: 0.125rem;
+  }
+
+  .form-alert__body {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .form-alert__msg {
+    display: none;
+    gap: 0.25rem;
+  }
+
+  .form-alert__title {
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    font-weight: var(--fw-semibold);
+    line-height: 1.3;
+  }
+
+  .form-alert__text {
+    font-size: var(--fs-small);
+    color: var(--fg-muted);
+  }
+
+  .form-alert__fallback {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+  }
+
+  .form-alert__fallback .link {
+    min-block-size: 2.75rem;
+    font-size: var(--fs-small);
+  }
+
+  /* Without JavaScript: the URL fragment picks the message (:target). */
+  .form-alert:has(.form-alert__msg:target) {
+    display: grid;
+  }
+
+  .form-alert__msg:target {
+    display: grid;
+  }
+
+  /* With JavaScript: the client script picks the message. */
+  :global([data-enhanced]) .form-alert__msg:target {
+    display: none;
+  }
+
+  :global([data-enhanced]) .form-alert:has(.form-alert__msg:target):not(.is-active) {
+    display: none;
+  }
+
+  .form-alert.is-active {
+    display: grid;
+  }
+
+  .form-alert.is-active .form-alert__msg.is-active {
+    display: grid;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .form-summary,
+    .form-alert {
+      animation: none;
+    }
+  }
+
+  @keyframes alert-settle {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+  }
+</style>

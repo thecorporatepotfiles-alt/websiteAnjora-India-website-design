@@ -1,0 +1,48 @@
+---
+/**
+ * <ServiceGrid> — responsive list grid for <ServiceCard> (and <ServiceCtaTile>).
+ *   columns="4"  1 → 2 (40em) → 3 (64em) → 4 (80em) — catalogue / home
+ *   columns="3"  1 → 2 (40em) → 3 (64em)            — related services
+ */
+interface Props {
+  id?: string;
+  columns?: '3' | '4';
+  label?: string;
+  class?: string;
+}
+
+const { id, columns = '4', label, class: className } = Astro.props;
+---
+
+<ul role="list" id={id} aria-label={label} class:list={['svc-grid', `svc-grid--${columns}`, className]}>
+  <slot />
+</ul>
+
+<style>
+  .svc-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(0.875rem, 0.6rem + 1vw, 1.5rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 40em) {
+    .svc-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64em) {
+    .svc-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 80em) {
+    .svc-grid--4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>

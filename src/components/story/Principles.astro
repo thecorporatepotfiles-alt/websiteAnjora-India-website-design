@@ -1,0 +1,133 @@
+---
+/**
+ * <Principles /> — a compact charcoal band of the standards that apply at
+ * every stage. Reuses the "Why ANJORA" points (src/data/brand-story.ts),
+ * picked by icon so the selection survives reordering.
+ */
+import Icon from '@/components/ui/Icon.astro';
+import type { IconName } from '@/components/ui/icons';
+import { whyPoints } from '@/data/brand-story';
+
+interface Props {
+  title?: string;
+  lead?: string;
+  /** Which points to show, by icon name, in this order. */
+  pick?: IconName[];
+  id?: string;
+}
+
+const {
+  title = 'Principles we work by.',
+  lead = 'The same standards apply at every stage, whatever the size of the project.',
+  pick = ['strategy', 'transparency', 'performance', 'integrated'],
+  id = 'principles',
+} = Astro.props;
+
+const points = pick
+  .map((icon) => whyPoints.find((p) => p.icon === icon))
+  .filter((p): p is (typeof whyPoints)[number] => Boolean(p));
+---
+
+<section class="principles section surface-charcoal" id={id} aria-labelledby={`${id}-title`}>
+  <div class="container principles__inner">
+    <header class="principles__head">
+      <p class="eyebrow eyebrow--ring" data-reveal="fade">Principles</p>
+      <h2 id={`${id}-title`} class="t-h2 t-upper principles__title" data-reveal>{title}</h2>
+      <p class="t-lead principles__lead" data-reveal style="--reveal-delay:120">{lead}</p>
+    </header>
+
+    <ul class="principles__list" role="list" data-reveal-stagger="90">
+      {
+        points.map((p) => (
+          <li class="principle" data-reveal>
+            <Icon name={p.icon} size={28} />
+            <h3 class="principle__title">{p.title}</h3>
+            <p class="principle__text">{p.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .principles__inner {
+    display: grid;
+    gap: clamp(2.5rem, 1.5rem + 4vw, 4.5rem);
+  }
+
+  .principles__head {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .principles__title {
+    max-inline-size: 16ch;
+  }
+
+  .principles__lead {
+    max-inline-size: 34rem;
+  }
+
+  .principles__list {
+    display: grid;
+    gap: var(--space-7) var(--grid-gap);
+  }
+
+  /* Each principle hangs from a muted-gold hairline (fine detail on charcoal). */
+  .principle {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+    padding-block-start: var(--space-5);
+    border-block-start: 1px solid var(--detail);
+  }
+
+  .principle :global(.icon) {
+    margin-block-end: var(--space-2);
+  }
+
+  .principle__title {
+    font-size: var(--fs-h4);
+    font-weight: var(--fw-semibold);
+    line-height: 1.25;
+  }
+
+  .principle__text {
+    color: var(--fg-muted);
+    max-inline-size: 32ch;
+  }
+
+  @media (min-width: 40em) {
+    .principles__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64em) {
+    .principles__head {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      grid-template-areas:
+        'eyebrow eyebrow'
+        'title lead';
+      align-items: end;
+      column-gap: var(--grid-gap);
+    }
+
+    .principles__head .eyebrow {
+      grid-area: eyebrow;
+    }
+
+    .principles__title {
+      grid-area: title;
+    }
+
+    .principles__lead {
+      grid-area: lead;
+    }
+
+    .principles__list {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>

@@ -1,8 +1,179 @@
 ---
-/** STUB — to be implemented. */
+/**
+ * Home · Why ANJORA (brief §3, Section 4).
+ * Editorial layout: the heading column holds still (sticky) on desktop while
+ * six numbered points, each sitting on a level line, scroll beside it.
+ */
+import Icon from '@/components/ui/Icon.astro';
+import { whyPoints } from '@/data/brand-story';
+
+const pad = (n: number) => String(n).padStart(2, '0');
 ---
-<section class="section surface-white" id="why" aria-labelledby="why-title">
-  <div class="container">
-    <h2 id="why-title" class="t-h2">Not just another agency. A creative growth partner.</h2>
+
+<section class="why section surface-white" id="why" aria-labelledby="why-title">
+  <div class="container why__grid">
+    <div class="why__intro">
+      <div class="why__sticky">
+        <p class="eyebrow eyebrow--ring" data-reveal="fade">Why ANJORA</p>
+        <h2 id="why-title" class="t-h2 t-upper why__title" data-reveal>
+          <span class="why__title-line">Not just another agency.</span>
+          <span class="why__title-line">A&nbsp;creative <span class="accent">growth partner.</span></span>
+        </h2>
+        <p class="t-lead why__lead" data-reveal style="--reveal-delay:120">
+          Strategy, creativity and performance in one team. Here is what you can expect when you work with us.
+        </p>
+        <a class="link why__link" href="/about/" data-reveal style="--reveal-delay:200">
+          More about us
+          <Icon name="arrow-right" size={18} />
+        </a>
+      </div>
+    </div>
+
+    <ol class="why__list" role="list" data-reveal-stagger="90">
+      {
+        whyPoints.map((point, i) => (
+          <li class="why-point" data-reveal>
+            <div class="why-point__meta">
+              <span class="why-point__num" aria-hidden="true">
+                {pad(i + 1)}
+              </span>
+              <Icon name={point.icon} size={28} class="why-point__icon" />
+            </div>
+            <h3 class="why-point__title">{point.title}</h3>
+            <p class="why-point__text">{point.text}</p>
+          </li>
+        ))
+      }
+    </ol>
   </div>
 </section>
+
+<style>
+  .why__grid {
+    display: grid;
+    gap: clamp(3rem, 2rem + 4vw, 5rem);
+  }
+
+  .why__sticky {
+    display: grid;
+    gap: var(--space-5);
+    justify-items: start;
+  }
+
+  .why__title {
+    max-inline-size: 16ch;
+  }
+
+  .why__title-line {
+    display: block;
+  }
+
+  .why__lead {
+    max-inline-size: 30rem;
+  }
+
+  .why__link {
+    min-block-size: 2.75rem;
+  }
+
+  .why__list {
+    display: grid;
+    gap: clamp(2.5rem, 1.8rem + 2vw, 3.5rem);
+  }
+
+  /* Each point sits on (under) one straight 2px rule that draws in on reveal. */
+  .why-point {
+    position: relative;
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+    padding-block-start: var(--space-5);
+  }
+
+  .why-point::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    block-size: var(--line);
+    background: var(--fg);
+    transform-origin: left center;
+    transition: transform var(--dur-3) var(--ease-out);
+    transition-delay: calc(var(--reveal-delay, 0) * 1ms + 120ms);
+  }
+
+  /* A short saffron segment marks the start of each rule (the sun's colour). */
+  .why-point::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: 2.5rem;
+    block-size: var(--line);
+    background: var(--accent);
+  }
+
+  :global(html[data-motion='ready']) .why-point:not(.is-revealed)::before {
+    transform: scaleX(0);
+  }
+
+  .why-point__meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-block-end: var(--space-3);
+  }
+
+  .why-point__num {
+    font-family: var(--font-display);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+    color: var(--fg-muted);
+  }
+
+  .why-point__title {
+    font-size: var(--fs-h4);
+    font-weight: var(--fw-semibold);
+    line-height: 1.25;
+  }
+
+  .why-point__text {
+    max-inline-size: 34ch;
+    color: var(--fg-muted);
+  }
+
+  /* ---- Tablet: two columns of points ---------------------------------- */
+  @media (min-width: 48em) {
+    .why__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--grid-gap);
+    }
+  }
+
+  /* ---- Desktop: sticky heading column + 2 × 3 grid -------------------- */
+  @media (min-width: 64em) {
+    .why__grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--grid-gap);
+      align-items: start;
+    }
+
+    .why__intro {
+      align-self: stretch;
+    }
+
+    .why__sticky {
+      position: sticky;
+      inset-block-start: calc(var(--header-h) + var(--space-6));
+      padding-inline-end: clamp(1rem, 3vw, 4rem);
+    }
+
+    .why__list {
+      column-gap: clamp(2rem, 1rem + 2.5vw, 4rem);
+      row-gap: clamp(3rem, 2rem + 2vw, 4.5rem);
+    }
+  }
+</style>

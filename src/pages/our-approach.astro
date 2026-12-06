@@ -1,8 +1,153 @@
 ---
-/** STUB — to be implemented. */
+/**
+ * /our-approach/ — how we work: four stages (discover, strategise, create,
+ * grow), each with what we do, what the client has at the end of it and what
+ * we need from them; then the principles that apply throughout.
+ * Written honestly: no timelines, results or guarantees are promised.
+ */
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PageHero from '@/components/sections/PageHero.astro';
+import CtaBand from '@/components/sections/CtaBand.astro';
+import Icon from '@/components/ui/Icon.astro';
+import StageTimeline from '@/components/story/StageTimeline.astro';
+import StageDetail from '@/components/story/StageDetail.astro';
+import Principles from '@/components/story/Principles.astro';
+import { approachStages } from '@/data/brand-story';
+import { ctas } from '@/config/site';
+import { breadcrumbSchema, webPageSchema } from '@/lib/seo/schema';
+
+const path = '/our-approach/';
+const description =
+  'How ANJORA INDIA works: four clear stages, discover, strategise, create and grow, so you always know what happens next and what you get at each step.';
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Our Approach', path },
+];
+
+/** Page-specific detail for each stage, keyed by stage number. */
+const stageDetails: Record<string, { outcome: string; need: string }> = {
+  '01': {
+    outcome:
+      'A shared understanding of your business, your audience and your market, and agreed goals with clear ways to measure them.',
+    need: 'An open conversation about your business, access to your existing brand materials and channels, and your view of what success looks like.',
+  },
+  '02': {
+    outcome:
+      'A clear plan to review before anything is produced: positioning and key messages, the channels we recommend and why, creative direction and a prioritised roadmap.',
+    need: 'Your honest feedback on the plan, and agreement on priorities and budget.',
+  },
+  '03': {
+    outcome:
+      'Finished work, ready to launch: design, content, video and campaign set-up, reviewed with you and approved before anything goes live.',
+    need: 'Timely reviews and approvals, and any product information, access or assets the work depends on.',
+  },
+  '04': {
+    outcome:
+      'Live campaigns that are actively managed, regular reporting in plain language, and clear recommendations on what to keep, change or scale next.',
+    need: 'Regular check-ins, and context from your side of the business: offers, seasons, launches and changing priorities.',
+  },
+};
 ---
-<BaseLayout title="Our Approach">
-  <PageHero eyebrow="How we work" title="Our Approach" crumbs={[{ name: 'Home', path: '/' }, { name: 'Our Approach', path: Astro.url.pathname }]} />
+
+<BaseLayout
+  title="Our Approach"
+  description={description}
+  jsonLd={[webPageSchema({ name: 'Our Approach', description, path }), breadcrumbSchema(crumbs)]}
+>
+  <PageHero
+    eyebrow="Our approach"
+    title="A clear process. No guesswork."
+    upper
+    size="display"
+    lead="Every project moves through the same four stages, so you always know where we are, what happens next and what you will have at the end of each step."
+    crumbs={crumbs}
+  >
+    <Fragment slot="title">A clear process. <span class="accent">No guesswork.</span></Fragment>
+    <a class="btn btn--primary" href={ctas.startProject.href} data-track="cta_click" data-track-label="approach_hero_start">
+      {ctas.startProject.label}
+      <Icon name="arrow-right" size={18} />
+    </a>
+    <a class="btn btn--secondary" href="#stages">
+      See the four stages
+      <Icon name="arrow-down" size={18} />
+    </a>
+  </PageHero>
+
+  <section class="overview section section--sm surface-ivory" id="stages" aria-labelledby="stages-title">
+    <div class="container overview__inner">
+      <header class="overview__head">
+        <p class="eyebrow eyebrow--ring" data-reveal="fade">Four stages</p>
+        <h2 id="stages-title" class="t-h2 t-upper overview__title" data-reveal>From insight to impact.</h2>
+        <p class="t-lead overview__lead" data-reveal style="--reveal-delay:120">
+          Large or small, every project follows the same path. Each stage ends with something you can see, question
+          and approve before we move on.
+        </p>
+      </header>
+      <StageTimeline compact linked level="h3" />
+    </div>
+  </section>
+
+  {
+    approachStages.map((stage, i) => (
+      <StageDetail
+        stage={stage}
+        total={approachStages.length}
+        outcome={stageDetails[stage.number]?.outcome ?? ''}
+        need={stageDetails[stage.number]?.need ?? ''}
+        surface={i % 2 === 0 ? 'white' : 'ivory'}
+        flip={i % 2 === 1}
+      />
+    ))
+  }
+
+  <Principles />
+
+  <CtaBand
+    id="approach-cta"
+    title="Start with a conversation."
+    text="Tell us where your brand is today and where you want it to go. We will listen first, then suggest the right next step."
+  />
 </BaseLayout>
+
+<style>
+  .overview__inner {
+    display: grid;
+    gap: clamp(2.5rem, 1.5rem + 4vw, 4.5rem);
+  }
+
+  .overview__head {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .overview__title {
+    max-inline-size: 16ch;
+  }
+
+  .overview__lead {
+    max-inline-size: 36rem;
+  }
+
+  @media (min-width: 64em) {
+    .overview__head {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      grid-template-areas:
+        'eyebrow eyebrow'
+        'title lead';
+      align-items: end;
+      column-gap: var(--grid-gap);
+    }
+
+    .overview__head .eyebrow {
+      grid-area: eyebrow;
+    }
+
+    .overview__title {
+      grid-area: title;
+    }
+
+    .overview__lead {
+      grid-area: lead;
+    }
+  }
+</style>

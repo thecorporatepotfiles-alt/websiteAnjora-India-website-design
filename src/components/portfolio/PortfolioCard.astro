@@ -1,0 +1,201 @@
+---
+/**
+ * <PortfolioCard entry={…} /> — one published case study in a grid.
+ * Cover (astro:assets, responsive) · category · year · title · client ·
+ * summary. The whole card is one link (the title link is stretched over it).
+ * Without a cover, a quiet typographic panel (slope + category) stands in —
+ * never a stock or placeholder photo.
+ */
+import { Image } from 'astro:assets';
+import Icon from '@/components/ui/Icon.astro';
+import { portfolioCategories, portfolioHref, type PortfolioEntry } from './portfolio';
+
+interface Props {
+  entry: PortfolioEntry;
+  /** Heading level for the title. */
+  level?: 'h2' | 'h3';
+  /** Load the cover eagerly (first row on the portfolio page). */
+  eager?: boolean;
+  /** Reveal delay in ms. */
+  delay?: number;
+}
+
+const { entry, level = 'h3', eager = false, delay = 0 } = Astro.props;
+const { id, data } = entry;
+const Title = level;
+const category = portfolioCategories[data.category];
+const href = portfolioHref(id);
+---
+
+<article class="pf-card" data-reveal style={delay ? `--reveal-delay:${delay}` : undefined}>
+  <div class="pf-card__media">
+    {
+      data.cover ? (
+        <Image
+          class="pf-card__img"
+          src={data.cover}
+          alt={data.coverAlt ?? ''}
+          widths={[480, 720, 960, 1280]}
+          sizes="(min-width: 64em) 31vw, (min-width: 48em) 46vw, 92vw"
+          loading={eager ? 'eager' : 'lazy'}
+        />
+      ) : (
+        <div class="pf-card__fallback surface-charcoal" aria-hidden="true">
+          <span class="pf-card__fallback-slope" />
+          <span class="tagline pf-card__fallback-label">{category.singular}</span>
+        </div>
+      )
+    }
+  </div>
+
+  <div class="pf-card__body">
+    <p class="pf-card__meta">
+      <span>{category.singular}</span>
+      <span class="pf-card__dot" aria-hidden="true"></span>
+      <span>{data.year}</span>
+    </p>
+    <Title class="t-h4 pf-card__title">
+      <a class="pf-card__link" href={href}>{data.title}</a>
+    </Title>
+    <p class="pf-card__client">{data.client}</p>
+    <p class="pf-card__summary">{data.summary}</p>
+    <span class="pf-card__more" aria-hidden="true">
+      View case study
+      <Icon name="arrow-right" size={18} />
+    </span>
+  </div>
+</article>
+
+<style>
+  .pf-card {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: var(--space-5);
+  }
+
+  .pf-card__media {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    background: var(--bg-raised);
+  }
+
+  .pf-card__img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    transition: transform var(--dur-3) var(--ease-out);
+  }
+
+  .pf-card__fallback {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    padding: var(--space-5);
+    overflow: hidden;
+  }
+
+  .pf-card__fallback-slope {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: -10%;
+    inline-size: 46%;
+    background: var(--c-saffron);
+    clip-path: polygon(62.5% 0, 100% 0, 100% 100%, 0 100%);
+    transition: transform var(--dur-3) var(--ease-out);
+  }
+
+  .pf-card__fallback-label {
+    position: relative;
+    color: var(--c-ivory);
+  }
+
+  .pf-card__body {
+    display: grid;
+    gap: var(--space-2);
+    padding-block-start: var(--space-4);
+    border-block-start: var(--line) solid var(--line-strong);
+  }
+
+  .pf-card__meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--fs-caption);
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+
+  .pf-card__dot {
+    inline-size: 0.375rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 1.5px solid var(--accent);
+  }
+
+  .pf-card__title {
+    margin-block-start: var(--space-1);
+  }
+
+  .pf-card__link {
+    text-decoration: none;
+  }
+
+  /* One link, one tab stop: the title link covers the whole card. */
+  .pf-card__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  .pf-card__link:focus-visible {
+    outline: none;
+  }
+
+  .pf-card:has(.pf-card__link:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 6px;
+  }
+
+  .pf-card__client {
+    font-weight: var(--fw-semibold);
+  }
+
+  .pf-card__summary {
+    color: var(--fg-muted);
+    font-size: var(--fs-small);
+  }
+
+  .pf-card__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-block-start: var(--space-2);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-bold);
+  }
+
+  .pf-card__more :global(.icon) {
+    transition: transform var(--dur-1) var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    .pf-card:hover .pf-card__img {
+      transform: scale(1.03);
+    }
+    .pf-card:hover .pf-card__fallback-slope {
+      transform: translateX(-8%);
+    }
+    .pf-card:hover .pf-card__more :global(.icon) {
+      transform: translateX(0.25rem);
+    }
+    .pf-card:hover .pf-card__body {
+      border-block-start-color: var(--c-saffron);
+    }
+  }
+</style>

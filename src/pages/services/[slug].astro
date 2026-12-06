@@ -1,17 +1,631 @@
 ---
-/** STUB — to be implemented. */
-import { getCollection, type CollectionEntry } from 'astro:content';
+/**
+ * /services/<slug>/ — one page per file in src/content/services.
+ * Hero · statement + what's included · outcomes · detail (Markdown body) ·
+ * approach · related services · call to action.
+ */
+import { getCollection, getEntry, render } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PageHero from '@/components/sections/PageHero.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import CtaBand from '@/components/sections/CtaBand.astro';
+import Icon from '@/components/ui/Icon.astro';
+import ServiceHeroMark from '@/components/services/ServiceHeroMark.astro';
+import ServiceCard from '@/components/services/ServiceCard.astro';
+import ServiceGrid from '@/components/services/ServiceGrid.astro';
+import ApproachStrip from '@/components/services/ApproachStrip.astro';
+import {
+  pad2,
+  serviceHref,
+  serviceIcon,
+  startProjectHref,
+  type Service,
+} from '@/components/services/service-utils';
+import { serviceCategories } from '@/data/services-meta';
+import { whatsappServiceMessage, whatsappUrl } from '@/lib/contact';
+import { breadcrumbSchema, serviceSchema } from '@/lib/seo/schema';
 
 export async function getStaticPaths() {
   const services = await getCollection('services');
-  return services.map((service) => ({ params: { slug: service.id }, props: { service } }));
+  return services.map((service) => ({
+    params: { slug: service.id },
+    props: { service, total: services.length },
+  }));
 }
-interface Props { service: CollectionEntry<'services'> }
-const { service } = Astro.props;
+
+interface Props {
+  service: Service;
+  total: number;
+}
+
+const { service, total } = Astro.props;
+const { id, data } = service;
+const { Content } = await render(service);
+
+const related = (await Promise.all(data.related.map((ref) => getEntry(ref)))).filter(
+  (entry): entry is Service => Boolean(entry),
+);
+
+const path = serviceHref(id);
+const startHref = startProjectHref(id);
+const icon = serviceIcon(data.icon);
+const category = serviceCategories[data.category].label;
+const waMessage = whatsappServiceMessage(data.title);
+const waHref = whatsappUrl(waMessage);
+
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Services', path: '/services/' },
+  { name: data.title, path },
+];
+
+const jsonLd = [
+  serviceSchema({ name: data.title, description: data.seo.description, path, serviceType: data.title }),
+  breadcrumbSchema(crumbs),
+];
 ---
-<BaseLayout fullTitle={service.data.seo.title} description={service.data.seo.description}>
-  <PageHero eyebrow="Services" title={service.data.title} lead={service.data.intro}
-    crumbs={[{ name: 'Home', path: '/' }, { name: 'Services', path: '/services/' }, { name: service.data.title, path: Astro.url.pathname }]} />
+
+<BaseLayout
+  fullTitle={data.seo.title}
+  description={data.seo.description}
+  whatsappMessage={waMessage}
+  jsonLd={jsonLd}
+>
+  <!-- ---- Hero ----------------------------------------------------------- -->
+  <div class="svc-hero">
+    <PageHero eyebrow={category} title={data.title} lead={data.intro} crumbs={crumbs} decor={false}>
+      <a class="btn btn--primary" href={startHref} data-track="cta_click" data-track-label={`service_start_${id}`}>
+        Start a project
+        <Icon name="arrow-right" size={20} />
+      </a>
+      <a
+        class="btn btn--secondary"
+        href={waHref}
+        target="_blank"
+        rel="noopener"
+        data-track="whatsapp_click"
+        data-track-label={`service_${id}`}
+      >
+        <Icon name="whatsapp" size={20} />
+        Chat on WhatsApp
+        <span class="sr-only">(opens in a new tab)</span>
+      </a>
+    </PageHero>
+    <ServiceHeroMark icon={icon} number={data.order} total={total} />
+  </div>
+
+  <!-- ---- Statement + what's included ------------------------------------ -->
+  <section class="section surface-ivory svc-overview" aria-labelledby="svc-statement">
+    <div class="container">
+      <div class="svc-statement">
+        <p class="eyebrow eyebrow--ring" data-reveal="fade">Why it matters</p>
+        <h2 id="svc-statement" class="t-h1 svc-statement__text" data-reveal>{data.headline}</h2>
+        <hr class="level-line svc-statement__line" data-reveal="line" />
+      </div>
+
+      <div class="svc-includes">
+        <div class="svc-includes__head" data-reveal>
+          <h2 id="svc-includes-title" class="t-h3 t-upper">What's included</h2>
+          <p class="svc-includes__note">
+            Every engagement is shaped around your goals, so we agree the exact scope with you before any work begins.
+          </p>
+          <a class="link svc-includes__link" href={startHref}>
+            Discuss your scope
+            <Icon name="arrow-right" size={18} />
+          </a>
+        </div>
+
+        <ul role="list" class="svc-includes__list" aria-labelledby="svc-includes-title" data-reveal-stagger="60">
+          {
+            data.includes.map((item) => (
+              <li class="svc-includes__item" data-reveal>
+                <span class="svc-includes__check" aria-hidden="true">
+                  <Icon name="check" size={16} />
+                </span>
+                <span>{item}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---- Outcomes ------------------------------------------------------- -->
+  <section class="section surface-charcoal svc-outcomes" aria-labelledby="svc-outcomes-title">
+    <div class="container">
+      <SectionHeader
+        eyebrow="Outcomes"
+        title="Designed to deliver"
+        lead={`The three outcomes our ${data.shortTitle} work is built around.`}
+        upper
+        id="svc-outcomes-title"
+      />
+
+      <ol role="list" class="svc-outcomes__list" data-reveal-stagger="100">
+        {
+          data.outcomes.map((outcome, i) => (
+            <li class="outcome" data-reveal>
+              <span class="outcome__ring" aria-hidden="true">
+                {pad2(i + 1)}
+              </span>
+              <h3 class="outcome__title">{outcome.title}</h3>
+              <p class="outcome__text">{outcome.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- ---- In detail (Markdown body) -------------------------------------- -->
+  <section class="section surface-white svc-detail" aria-label={`${data.title} in detail`}>
+    <div class="container svc-detail__grid">
+      <div class="svc-detail__main">
+        <p class="eyebrow eyebrow--ring" data-reveal="fade">In detail</p>
+        <div class="svc-prose" data-reveal>
+          <Content />
+        </div>
+      </div>
+
+      <aside class="svc-aside" aria-label="Start a project">
+        <div class="svc-aside__card surface-charcoal" data-reveal>
+          <span class="svc-aside__ring" aria-hidden="true">
+            <Icon name={icon} size={26} />
+          </span>
+          <p class="svc-aside__kicker">{category}</p>
+          <p class="svc-aside__title">{data.title}</p>
+          <p class="svc-aside__text">
+            Tell us about your brand and goals. We will come back with a clear recommendation and next steps.
+          </p>
+          <div class="svc-aside__actions">
+            <a class="btn btn--primary btn--sm btn--block" href={startHref}>
+              Start a project
+              <Icon name="arrow-right" size={18} />
+            </a>
+            <a class="link svc-aside__wa" href={waHref} target="_blank" rel="noopener" data-track="whatsapp_click" data-track-label={`service_aside_${id}`}>
+              <Icon name="whatsapp" size={18} />
+              Ask on WhatsApp
+              <span class="sr-only">(opens in a new tab)</span>
+            </a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ---- Approach ------------------------------------------------------- -->
+  <ApproachStrip
+    surface="ivory"
+    id="svc-approach"
+    eyebrow="Our approach"
+    title="How we work"
+    lead={`${data.shortTitle} follows the same four clear stages as everything we do, so you always know what happens next and why.`}
+    linkLabel="Explore our approach"
+  />
+
+  <!-- ---- Related services ----------------------------------------------- -->
+  {
+    related.length > 0 && (
+      <section class="section surface-charcoal svc-related" aria-labelledby="svc-related-title">
+        <div class="container">
+          <div class="svc-related__head">
+            <SectionHeader eyebrow="Works well with" title="Related services" upper id="svc-related-title" />
+            <a class="link svc-related__all" href="/services/" data-reveal="fade">
+              View all services
+              <Icon name="arrow-right" size={18} />
+            </a>
+          </div>
+          <ServiceGrid columns="3" label="Related services">
+            {related.map((r, i) => (
+              <ServiceCard service={r} delay={i * 80} />
+            ))}
+          </ServiceGrid>
+        </div>
+      </section>
+    )
+  }
+
+  <CtaBand
+    id="service-cta"
+    title={`Ready to talk about ${data.shortTitle}?`}
+    text="Tell us where your brand is today and where you want it to go. We will recommend a clear, practical way forward."
+    primary={{ label: 'Start a Project', href: startHref }}
+    secondary={{ label: "Let's Talk", href: '/contact/' }}
+  />
 </BaseLayout>
+
+<style>
+  /* ---- Hero --------------------------------------------------------------- */
+  .svc-hero {
+    position: relative;
+    isolation: isolate;
+  }
+
+  /* Room for the ring + slope in the hero's bottom margin below 80em. */
+  @media (min-width: 48em) and (max-width: 79.99em) {
+    .svc-hero :global(.page-hero) {
+      padding-block-end: 7rem;
+    }
+  }
+
+  /* ---- Statement ---------------------------------------------------------- */
+  .svc-statement {
+    display: grid;
+    gap: var(--space-5);
+    margin-block-end: clamp(3.5rem, 2rem + 5vw, 7rem);
+  }
+
+  .svc-statement__text {
+    max-inline-size: 20ch;
+    padding-block-end: 0.1em;
+  }
+
+  .svc-statement__line {
+    color: var(--fg);
+  }
+
+  /* ---- What's included ---------------------------------------------------- */
+  .svc-includes {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .svc-includes__head {
+    display: grid;
+    gap: var(--space-4);
+    align-content: start;
+    justify-items: start;
+  }
+
+  .svc-includes__note {
+    max-inline-size: 26rem;
+    color: var(--fg-muted);
+  }
+
+  .svc-includes__link {
+    min-block-size: 2.75rem;
+  }
+
+  .svc-includes__list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-block-end: 1px solid var(--line-color);
+  }
+
+  .svc-includes__item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: start;
+    padding-block: 1.125rem;
+    border-block-start: 1px solid var(--line-color);
+    font-size: 1.0625rem;
+    font-weight: var(--fw-medium);
+    line-height: 1.45;
+  }
+
+  /* A saffron disc carrying a charcoal check. */
+  .svc-includes__check {
+    display: grid;
+    place-items: center;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    margin-block-start: -0.125rem;
+    border-radius: 50%;
+    background: var(--c-saffron);
+    color: var(--c-charcoal);
+  }
+
+  @media (min-width: 48em) {
+    .svc-includes__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--grid-gap);
+      border-block-end: 0;
+    }
+
+    .svc-includes__item {
+      border-block-end: 1px solid var(--line-color);
+      border-block-start: 0;
+    }
+
+    .svc-includes__item:nth-child(-n + 2) {
+      border-block-start: 1px solid var(--line-color);
+    }
+
+    .svc-includes__item + .svc-includes__item {
+      margin-block-start: 0;
+    }
+  }
+
+  @media (min-width: 64em) {
+    .svc-includes {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: var(--space-8);
+    }
+  }
+
+  /* ---- Outcomes ----------------------------------------------------------- */
+  .svc-outcomes__list {
+    display: grid;
+    gap: var(--grid-gap);
+    margin: clamp(2.5rem, 1.5rem + 3vw, 4rem) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .outcome {
+    display: grid;
+    gap: var(--space-4);
+    align-content: start;
+    padding: clamp(1.5rem, 1.1rem + 1.2vw, 2.25rem);
+    background: var(--bg-raised);
+    border: 1px solid var(--line-color);
+  }
+
+  /* The sun ring frames each numeral. */
+  .outcome__ring {
+    display: grid;
+    place-items: center;
+    inline-size: 4.5rem;
+    block-size: 4.5rem;
+    margin-block-end: var(--space-3);
+    border-radius: 50%;
+    border: 0.625rem solid var(--c-saffron);
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--c-ivory);
+  }
+
+  .outcome__title {
+    padding-block-end: var(--space-3);
+    border-block-end: 1px solid rgb(196 154 85 / 0.45);
+    font-size: var(--fs-h3);
+    font-weight: var(--fw-semibold);
+    line-height: 1.15;
+  }
+
+  .outcome__text {
+    color: var(--fg-muted);
+    line-height: 1.6;
+  }
+
+  @media (max-width: 47.99em) {
+    .outcome {
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: var(--space-5);
+      row-gap: var(--space-2);
+    }
+
+    .outcome__ring {
+      grid-row: 1 / span 2;
+      inline-size: 3.75rem;
+      block-size: 3.75rem;
+      margin: 0;
+      border-width: 0.5rem;
+      font-size: 0.9375rem;
+    }
+
+    .outcome__title {
+      padding-block: 0.375rem var(--space-2);
+    }
+  }
+
+  @media (min-width: 48em) {
+    .svc-outcomes__list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  /* ---- In detail ---------------------------------------------------------- */
+  .svc-detail__grid {
+    display: grid;
+    gap: var(--space-8);
+  }
+
+  .svc-detail__main {
+    display: grid;
+    gap: var(--space-5);
+    align-content: start;
+    min-inline-size: 0;
+  }
+
+  .svc-prose {
+    max-inline-size: 42rem;
+    font-size: clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem);
+    line-height: 1.75;
+  }
+
+  .svc-prose :global(h2) {
+    margin-block: 2.75rem 1.25rem;
+    padding-block-end: 0.875rem;
+    font-family: var(--font-display);
+    font-size: var(--fs-h3);
+    font-weight: var(--fw-semibold);
+    line-height: 1.2;
+    letter-spacing: var(--ls-heading);
+    /* Each heading sits on a 2px level line. */
+    background: linear-gradient(var(--fg), var(--fg)) left bottom / 3rem var(--line) no-repeat;
+  }
+
+  .svc-prose :global(h2:first-child) {
+    margin-block-start: 0;
+  }
+
+  .svc-prose :global(h3) {
+    margin-block: 2rem 0.75rem;
+    font-size: var(--fs-h4);
+  }
+
+  .svc-prose :global(p) {
+    color: var(--fg);
+  }
+
+  .svc-prose :global(p + p) {
+    margin-block-start: 1.125em;
+  }
+
+  .svc-prose :global(ul),
+  .svc-prose :global(ol) {
+    margin-block: 1.25em;
+    padding: 0;
+    list-style: none;
+  }
+
+  .svc-prose :global(li) {
+    position: relative;
+    padding-inline-start: 1.5rem;
+  }
+
+  .svc-prose :global(li + li) {
+    margin-block-start: 0.5em;
+  }
+
+  .svc-prose :global(ul > li)::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: 0.125rem;
+    inset-block-start: 0.68em;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    background: var(--c-saffron);
+  }
+
+  .svc-prose :global(ol) {
+    counter-reset: prose;
+  }
+
+  .svc-prose :global(ol > li) {
+    counter-increment: prose;
+    padding-inline-start: 2.25rem;
+  }
+
+  .svc-prose :global(ol > li)::before {
+    content: counter(prose, decimal-leading-zero);
+    position: absolute;
+    inset-inline-start: 0;
+    font-family: var(--font-display);
+    font-size: 0.875em;
+    font-weight: var(--fw-semibold);
+    color: var(--fg-muted);
+  }
+
+  .svc-prose :global(a) {
+    font-weight: var(--fw-semibold);
+    text-decoration-color: var(--c-saffron);
+    text-decoration-thickness: 2px;
+  }
+
+  .svc-prose :global(strong) {
+    font-weight: var(--fw-bold);
+  }
+
+  /* Aside card */
+  .svc-aside {
+    max-inline-size: 30rem;
+  }
+
+  .svc-aside__card {
+    position: relative;
+    display: grid;
+    gap: var(--space-3);
+    padding: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+    overflow: hidden;
+  }
+
+  .svc-aside__card::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    inline-size: 4rem;
+    block-size: 3.25rem;
+    background: var(--c-saffron);
+    clip-path: polygon(calc(3.25rem * var(--slope-ratio)) 0, 100% 0, 100% 100%, 0 100%);
+  }
+
+  .svc-aside__ring {
+    display: grid;
+    place-items: center;
+    inline-size: 3.5rem;
+    block-size: 3.5rem;
+    margin-block-end: var(--space-2);
+    border-radius: 50%;
+    border: 3px solid var(--c-saffron);
+    color: var(--c-ivory);
+  }
+
+  .svc-aside__kicker {
+    font-size: 0.6875rem;
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--c-gold);
+  }
+
+  .svc-aside__title {
+    font-family: var(--font-display);
+    font-size: var(--fs-h4);
+    font-weight: var(--fw-semibold);
+    line-height: 1.25;
+  }
+
+  .svc-aside__text {
+    font-size: var(--fs-small);
+    line-height: 1.6;
+    color: var(--fg-muted);
+  }
+
+  .svc-aside__actions {
+    display: grid;
+    gap: var(--space-3);
+    justify-items: start;
+    margin-block-start: var(--space-3);
+  }
+
+  .svc-aside__wa {
+    min-block-size: 2.75rem;
+  }
+
+  .svc-aside__wa :global(.icon--whatsapp) {
+    color: var(--c-saffron);
+  }
+
+  @media (min-width: 64em) {
+    .svc-detail__grid {
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+      gap: var(--space-9);
+      align-items: start;
+    }
+
+    .svc-aside {
+      max-inline-size: none;
+      position: sticky;
+      inset-block-start: calc(var(--header-h) + 1.5rem);
+    }
+  }
+
+  /* ---- Related ------------------------------------------------------------ */
+  .svc-related__head {
+    display: grid;
+    gap: var(--space-5);
+    margin-block-end: clamp(2rem, 1.25rem + 3vw, 3.5rem);
+  }
+
+  .svc-related__all {
+    justify-self: start;
+    min-block-size: 2.75rem;
+  }
+
+  @media (min-width: 48em) {
+    .svc-related__head {
+      grid-template-columns: 1fr auto;
+      align-items: end;
+    }
+  }
+</style>

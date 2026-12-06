@@ -1,0 +1,132 @@
+---
+/**
+ * <ServiceCtaTile /> — the closing tile of a service grid. Renders an <li>.
+ * tone="saffron" on charcoal sections, tone="charcoal" on light sections.
+ * Never filtered out by the services filter (data-svc-static).
+ */
+import Icon from '@/components/ui/Icon.astro';
+
+interface Action {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  tone?: 'saffron' | 'charcoal';
+  eyebrow?: string;
+  title: string;
+  text: string;
+  primary: Action;
+  secondary?: Action;
+  headingLevel?: 'h2' | 'h3';
+  delay?: number;
+}
+
+const { tone = 'saffron', eyebrow, title, text, primary, secondary, headingLevel = 'h3', delay = 0 } = Astro.props;
+const Heading = headingLevel;
+---
+
+<li
+  class:list={['svc-cta', `surface-${tone}`]}
+  data-svc-item
+  data-svc-static
+  data-reveal
+  style={delay ? `--reveal-delay:${delay}` : undefined}
+>
+  <span class="svc-cta__slope" aria-hidden="true"></span>
+  <div class="svc-cta__copy">
+    {eyebrow && <p class="svc-cta__eyebrow">{eyebrow}</p>}
+    <Heading class="svc-cta__title t-upper">{title}</Heading>
+    <hr class="level-line svc-cta__rule" />
+    <p class="svc-cta__text">{text}</p>
+  </div>
+  <div class="svc-cta__actions">
+    <a class="btn btn--primary btn--sm" href={primary.href}>
+      {primary.label}
+      <Icon name="arrow-right" size={18} />
+    </a>
+    {
+      secondary && (
+        <a class="btn btn--secondary btn--sm" href={secondary.href}>
+          {secondary.label}
+        </a>
+      )
+    }
+  </div>
+</li>
+
+<style>
+  .svc-cta {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-6);
+    min-inline-size: 0;
+    padding: clamp(1.5rem, 1.1rem + 1vw, 2rem);
+    overflow: hidden;
+  }
+
+  /* A panel cut at the A's slope, tucked into the top-right corner. */
+  .svc-cta__slope {
+    position: absolute;
+    z-index: -1;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    inline-size: 4.5rem;
+    block-size: 3.75rem;
+    background: var(--accent);
+    opacity: 0.12;
+    clip-path: polygon(calc(3.75rem * var(--slope-ratio)) 0, 100% 0, 100% 100%, 0 100%);
+  }
+
+  .surface-charcoal .svc-cta__slope {
+    opacity: 0.9;
+  }
+
+  .svc-cta__copy {
+    display: grid;
+    gap: var(--space-3);
+    padding-inline-end: 2.25rem; /* keeps text clear of the slope panel */
+  }
+
+  .svc-cta__eyebrow {
+    font-size: var(--fs-eyebrow);
+    font-weight: var(--fw-semibold);
+    letter-spacing: var(--ls-eyebrow);
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+
+  .svc-cta__title {
+    max-inline-size: 13ch;
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+    font-weight: var(--fw-bold);
+    line-height: 1.08;
+    letter-spacing: var(--ls-heading);
+  }
+
+  .svc-cta__rule {
+    max-inline-size: 3rem;
+    color: var(--fg);
+  }
+
+  .svc-cta__text {
+    max-inline-size: 30ch;
+    font-size: var(--fs-small);
+    line-height: 1.6;
+    color: var(--fg-muted);
+  }
+
+  .svc-cta__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .svc-cta__actions .btn {
+    flex: 1 1 auto;
+  }
+</style>

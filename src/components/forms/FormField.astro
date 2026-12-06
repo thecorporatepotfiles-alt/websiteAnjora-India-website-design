@@ -1,0 +1,210 @@
+---
+/**
+ * <FormField /> — a labelled text input, textarea or select with hint and
+ * error slots. Labels are always visible; optional fields say so. The
+ * client script (src/scripts/forms.ts) reads the native attributes plus the
+ * data-msg-* messages to validate on blur and on submit.
+ */
+import Icon from '@/components/ui/Icon.astro';
+import type { Option } from '@/lib/forms/options';
+
+interface Props {
+  id: string;
+  name: string;
+  label: string;
+  as?: 'input' | 'textarea' | 'select';
+  type?: 'text' | 'email' | 'tel';
+  required?: boolean;
+  hint?: string;
+  autocomplete?: string;
+  inputmode?: 'text' | 'email' | 'tel' | 'numeric';
+  minlength?: number;
+  maxlength?: number;
+  pattern?: string;
+  placeholder?: string;
+  rows?: number;
+  options?: readonly Option[];
+  /** Placeholder option for selects, e.g. "Select a range". */
+  emptyOption?: string;
+  /** Message shown when a required field is left empty. */
+  msgRequired?: string;
+  /** Message for the wrong format (email / phone). */
+  msgFormat?: string;
+  /** Message when shorter than minlength. */
+  msgShort?: string;
+  /** Show a live character counter (textarea). */
+  counter?: boolean;
+  /** Span both columns of the form grid. */
+  wide?: boolean;
+  spellcheck?: boolean;
+  autocapitalize?: 'off' | 'sentences' | 'words';
+}
+
+const {
+  id,
+  name,
+  label,
+  as = 'input',
+  type = 'text',
+  required = false,
+  hint,
+  autocomplete,
+  inputmode,
+  minlength,
+  maxlength,
+  pattern,
+  placeholder,
+  rows = 6,
+  options = [],
+  emptyOption,
+  msgRequired,
+  msgFormat,
+  msgShort,
+  counter = false,
+  wide = false,
+  spellcheck,
+  autocapitalize,
+} = Astro.props;
+
+const hintId = hint ? `${id}-hint` : undefined;
+const errorId = `${id}-error`;
+const common = {
+  id,
+  name,
+  required,
+  autocomplete,
+  'aria-describedby': hintId,
+  'data-msg-required': msgRequired,
+  'data-msg-format': msgFormat,
+  'data-msg-short': msgShort,
+  'data-error-id': errorId,
+};
+---
+
+<div class:list={['ff', { 'ff--wide': wide }]} data-field>
+  <div class="ff__head">
+    <label class="field__label ff__label" for={id}>
+      {label}
+      {!required && <span class="field__optional"> (optional)</span>}
+    </label>
+    {
+      counter && maxlength && (
+        <span class="ff__counter" data-counter-for={id} aria-hidden="true">
+          0 / {maxlength.toLocaleString('en-IN')}
+        </span>
+      )
+    }
+  </div>
+  {
+    as === 'textarea' ? (
+      <textarea
+        class="textarea ff__control"
+        rows={rows}
+        minlength={minlength}
+        maxlength={maxlength}
+        placeholder={placeholder}
+        spellcheck={spellcheck}
+        autocapitalize={autocapitalize}
+        {...common}
+      />
+    ) : as === 'select' ? (
+      <select class="select ff__control" {...common}>
+        {emptyOption && (
+          <option value="" selected>
+            {emptyOption}
+          </option>
+        )}
+        {options.map((o) => (
+          <option value={o.value}>{o.label}</option>
+        ))}
+      </select>
+    ) : (
+      <input
+        class="input ff__control"
+        type={type}
+        inputmode={inputmode}
+        minlength={minlength}
+        maxlength={maxlength}
+        pattern={pattern}
+        placeholder={placeholder}
+        spellcheck={spellcheck}
+        autocapitalize={autocapitalize}
+        {...common}
+      />
+    )
+  }
+
+  <p class="field__error ff__error" id={errorId} data-error hidden>
+    <Icon name="alert" size={16} accent={false} />
+    <span data-error-text></span>
+  </p>
+  {hint && <p class="field__hint ff__hint" id={hintId}>{hint}</p>}
+</div>
+
+<style>
+  .ff {
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+    min-inline-size: 0;
+  }
+
+  .ff__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .ff__label {
+    font-size: 0.9375rem;
+  }
+
+  .ff__counter {
+    flex: none;
+    font-size: var(--fs-caption);
+    font-variant-numeric: tabular-nums;
+    color: var(--fg-muted);
+  }
+
+  .ff__counter[data-state='near'] {
+    color: var(--fg);
+    font-weight: var(--fw-semibold);
+  }
+
+  .ff__hint {
+    margin-block-start: -0.125rem;
+    line-height: 1.45;
+  }
+
+  .ff__control {
+    min-block-size: 3.25rem;
+  }
+
+  .ff__error {
+    animation: ff-settle var(--dur-1) var(--ease-out) both;
+  }
+
+  .ff__error :global(.icon) {
+    margin-block-start: 0.1em;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ff__error {
+      animation: none;
+    }
+  }
+
+  @keyframes ff-settle {
+    from {
+      opacity: 0;
+      transform: translateY(-0.25rem);
+    }
+  }
+
+  @media (min-width: 48em) {
+    .ff--wide {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

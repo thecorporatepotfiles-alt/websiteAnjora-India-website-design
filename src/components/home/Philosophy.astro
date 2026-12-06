@@ -1,8 +1,586 @@
 ---
-/** STUB — to be implemented. */
+/**
+ * Home · The ANJORA philosophy (brand guidelines p.2).
+ *
+ * Six values, one per letter of the name — each shown as its own indexed
+ * item: a very large single letter in Sora 700 (the O in saffron) sitting on
+ * a level line, the value's name, the word in Devanagari, its meaning and
+ * what it means in practice. The letters are never set side by side as a
+ * word, so nothing here can read as a substitute for the wordmark.
+ *
+ *   Desktop + motion  a sticky stage scrubbed by GSAP ScrollTrigger: one
+ *                     letter at a time rises from behind the line
+ *                     (src/scripts/story/philosophy.ts).
+ *   Mobile / tablet   six stacked panels that reveal on scroll.
+ *   Reduced motion    static; a 3 × 2 grid on desktop.
+ *   No JavaScript     the stacked panels.
+ *
+ * The pinned layout is chosen in CSS — `(scripting: enabled)` plus the same
+ * size and motion conditions the script checks (PIN_QUERY) — so the page
+ * height is right from the first paint and nothing jumps when GSAP loads.
+ */
+import { brandValues } from '@/data/brand-story';
+import { valueId } from '@/components/story/ids';
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const total = brandValues.length;
 ---
-<section class="section surface-ivory" id="philosophy" aria-labelledby="philosophy-title">
-  <div class="container">
-    <h2 id="philosophy-title" class="t-h2">The ANJORA philosophy</h2>
+
+<section
+  class="ph section surface-ivory"
+  id="philosophy"
+  aria-labelledby="philosophy-title"
+  data-philosophy
+  style={`--ph-count:${total}`}
+>
+  <div class="ph__track" data-ph-track>
+    <div class="ph__stage">
+      <div class="container ph__frame">
+        <header class="ph__head">
+          <p class="eyebrow eyebrow--ring ph__eyebrow" data-reveal="fade">The ANJORA philosophy</p>
+          <h2 id="philosophy-title" class="t-h2 t-upper ph__title" data-reveal>The values behind the work.</h2>
+          <p class="t-lead ph__intro" data-reveal style="--reveal-delay:120">
+            Six values, one for each letter of our name, guide how we think, how we work and how we treat the brands
+            we partner with.
+          </p>
+        </header>
+
+        <ol class="ph__values" role="list">
+          {
+            brandValues.map((v, i) => (
+              <li
+                class:list={['ph-value', { 'is-active': i === 0 }]}
+                id={valueId(v.name)}
+                data-ph-value
+                data-reveal
+              >
+                <div class="ph-value__mark" aria-hidden="true">
+                  <span class:list={['ph-value__letter', { 'ph-value__letter--o': v.letter === 'O' }]} data-ph-letter>
+                    {v.letter}
+                  </span>
+                </div>
+                <div class="ph-value__head" data-ph-part>
+                  <p class="ph-value__index">
+                    <span class="sr-only">{`Value ${i + 1} of ${total}`}</span>
+                    <span aria-hidden="true">
+                      {pad(i + 1)}{' '}
+                      <span class="ph-value__of">/&nbsp;{pad(total)}</span>
+                    </span>
+                  </p>
+                  <h3 class="ph-value__name">
+                    <span class="sr-only">{v.letter}: </span>
+                    {v.name}
+                  </h3>
+                  <p class="ph-value__deva">
+                    <span class="deva" lang="hi">
+                      {v.devanagari}
+                    </span>
+                  </p>
+                </div>
+                <span class="ph-value__rule" aria-hidden="true" />
+                <div class="ph-value__body" data-ph-part>
+                  <p class="ph-value__meaning">{v.meaning}</p>
+                  <p class="ph-value__practice">
+                    <span class="tagline ph-value__label">In practice</span>
+                    <span class="ph-value__practice-text">{v.inPractice}</span>
+                  </p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+
+        <div class="ph__rail">
+          <div class="ph__line" aria-hidden="true">
+            <span class="ph__fill" data-ph-fill></span>
+            <span class="ph__pointer" data-ph-pointer>
+              <svg viewBox="0 0 26.76 43.16" focusable="false"><polygon points="0,43.16 26.76,43.16 26.76,0"></polygon></svg>
+            </span>
+          </div>
+          <nav class="ph__index" aria-label="The six values">
+            <ol role="list">
+              {
+                brandValues.map((v, i) => (
+                  <li>
+                    <a
+                      class="ph__link"
+                      href={`#${valueId(v.name)}`}
+                      data-ph-link={i}
+                      aria-current={i === 0 ? 'step' : undefined}
+                    >
+                      <span class="ph__link-letter" aria-hidden="true">
+                        {v.letter}
+                      </span>
+                      <span class="ph__link-name">{v.name}</span>
+                    </a>
+                  </li>
+                ))
+              }
+            </ol>
+          </nav>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
+
+<script>
+  import { initPhilosophy } from '@/scripts/story/philosophy';
+  initPhilosophy();
+</script>
+
+<style>
+  /* ======================================================================
+     Shared pieces
+     ====================================================================== */
+  .ph {
+    /* Cap-height trim for the big letters (Sora): the glyph's baseline lands
+       exactly on the bottom edge of its box, so it can sit on a level line. */
+    --ph-cap: 0.7;
+    --ph-letter-size: clamp(4.75rem, 3rem + 7vw, 7.5rem);
+  }
+
+  .ph__head {
+    display: grid;
+    gap: var(--space-4);
+    margin-block-end: clamp(3rem, 2rem + 4vw, 5.5rem);
+  }
+
+  .ph__title {
+    max-inline-size: 16ch;
+  }
+
+  .ph__intro {
+    max-inline-size: 38rem;
+  }
+
+  .ph__values {
+    display: grid;
+    gap: clamp(3rem, 2rem + 3vw, 4.5rem);
+  }
+
+  .ph-value {
+    display: grid;
+    /* A fixed mark column (widest letter, the O) keeps every name aligned. */
+    grid-template-columns: calc(var(--ph-letter-size) * 0.74) minmax(0, 1fr);
+    grid-template-areas:
+      'mark head'
+      'rule rule'
+      'body body';
+    column-gap: clamp(1rem, 0.5rem + 2vw, 2rem);
+    align-items: end;
+  }
+
+  .ph-value__mark {
+    grid-area: mark;
+    /* Only the bottom edge clips: letters rise from behind the line. */
+    clip-path: inset(-50% -50% 0 -50%);
+  }
+
+  .ph-value__letter {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: var(--fw-bold);
+    font-size: var(--ph-letter-size);
+    line-height: 1;
+    letter-spacing: 0;
+    color: var(--c-charcoal);
+    /* Trim the line box to the cap height (fallback below for older engines). */
+    text-box: trim-both cap alphabetic;
+  }
+
+  @supports not (text-box: trim-both cap alphabetic) {
+    .ph-value__letter {
+      block-size: calc(var(--ph-cap) * 1em);
+      line-height: calc(var(--ph-cap) * 1em);
+      /* Sora's baseline sits ~0.255em above the bottom of a 1em line box when
+         line-height equals its cap height; nudge it down onto the edge. */
+      transform: translateY(0.012em);
+    }
+  }
+
+  .ph-value__letter--o {
+    color: var(--c-saffron);
+  }
+
+  .ph-value__head {
+    grid-area: head;
+    display: grid;
+    gap: 0.35rem;
+    padding-block-end: 0.5rem;
+  }
+
+  .ph-value__index {
+    font-family: var(--font-body);
+    font-size: var(--fs-caption);
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0.16em;
+    font-variant-numeric: tabular-nums;
+    color: var(--fg);
+  }
+
+  .ph-value__of {
+    color: var(--fg-muted);
+  }
+
+  .ph-value__name {
+    font-family: var(--font-display);
+    font-size: var(--fs-h3);
+    font-weight: var(--fw-bold);
+    line-height: 1.1;
+    letter-spacing: var(--ls-heading);
+  }
+
+  .ph-value__deva {
+    font-size: 1.125rem;
+    line-height: 1.5;
+    color: var(--fg-muted);
+  }
+
+  .ph-value__rule {
+    grid-area: rule;
+    display: block;
+    block-size: var(--line);
+    margin-block: 0 var(--space-5);
+    background: var(--fg);
+  }
+
+  .ph-value__body {
+    grid-area: body;
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .ph-value__meaning {
+    font-family: var(--font-display);
+    font-size: var(--fs-h4);
+    font-weight: var(--fw-semibold);
+    line-height: 1.3;
+    max-inline-size: 26ch;
+  }
+
+  .ph-value__practice {
+    display: grid;
+    gap: var(--space-2);
+    max-inline-size: 40ch;
+    color: var(--fg-muted);
+  }
+
+  .ph-value__label {
+    color: var(--fg);
+    font-size: 0.6875rem;
+  }
+
+  /* Static layouts: the rail and index belong to the pinned stage only. */
+  .ph__rail {
+    display: none;
+  }
+
+  /* ======================================================================
+     Tablet & static desktop: each value is one row on its level line
+     ====================================================================== */
+  @media (min-width: 48em) {
+    .ph {
+      --ph-letter-size: clamp(7rem, 2rem + 9vw, 10.5rem);
+    }
+
+    .ph-value__head {
+      padding-block-end: 0.75rem;
+    }
+
+    .ph-value__body {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+      column-gap: var(--grid-gap);
+      align-items: start;
+    }
+  }
+
+  /* Static desktop (no JS, short screens): mark · name · text on one line. */
+  @media (min-width: 64em) {
+    .ph-value {
+      grid-template-columns: calc(var(--ph-letter-size) * 0.74) minmax(0, 4fr) minmax(0, 6fr);
+      grid-template-areas:
+        'mark head body'
+        'rule rule rule';
+      column-gap: var(--grid-gap);
+    }
+
+    .ph-value__body {
+      grid-template-columns: minmax(0, 1fr);
+      padding-block-end: 0.75rem;
+    }
+
+    .ph-value__rule {
+      margin-block: 0;
+    }
+  }
+
+  /* ======================================================================
+     Reduced motion on desktop: all six values at once, as a 3 × 2 grid
+     ====================================================================== */
+  @media (min-width: 64em) and (prefers-reduced-motion: reduce) {
+    .ph {
+      --ph-letter-size: clamp(6rem, 2rem + 6vw, 8.5rem);
+    }
+
+    .ph__values {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: var(--grid-gap);
+      row-gap: var(--space-9);
+    }
+
+    .ph-value {
+      grid-template-columns: calc(var(--ph-letter-size) * 0.74) minmax(0, 1fr);
+      grid-template-areas:
+        'mark head'
+        'rule rule'
+        'body body';
+      align-content: start;
+      column-gap: var(--space-5);
+    }
+
+    .ph-value__rule {
+      margin-block: 0 var(--space-5);
+    }
+
+    .ph-value__body {
+      padding-block-end: 0;
+    }
+  }
+
+  /* ======================================================================
+     Desktop with motion: the pinned, scroll-scrubbed stage
+     Keep this query in sync with PIN_QUERY in src/scripts/story/philosophy.ts
+     ====================================================================== */
+  @media (scripting: enabled) and (min-width: 64em) and (min-height: 37.5em) and (prefers-reduced-motion: no-preference) {
+    .ph:not([data-ph-static]) {
+      --ph-step: 65vh; /* scroll distance per value */
+      /* As tall as the stage allows (after header, heading and index), capped
+         by the column width and on very large screens. */
+      --ph-letter-size: min(calc((74vh - var(--header-h) - 8.5rem) / 0.72), 38vw, 40rem);
+      padding-block: 0;
+    }
+
+    /* The heading stays on the stage, above the values, on the same columns. */
+    .ph:not([data-ph-static]) .ph__head {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      grid-template-areas:
+        'eyebrow eyebrow'
+        'title intro';
+      column-gap: var(--grid-gap);
+      row-gap: min(var(--space-4), 2vh);
+      align-items: end;
+      margin-block-end: clamp(1rem, 3vh, 3rem);
+    }
+
+    .ph:not([data-ph-static]) .ph__eyebrow {
+      grid-area: eyebrow;
+    }
+
+    .ph:not([data-ph-static]) .ph__title {
+      grid-area: title;
+      /* Type on the stage scales with the viewport height as well as width,
+         so short laptop screens still fit the whole composition. */
+      font-size: min(clamp(2rem, 1rem + 2.2vw, 3.25rem), 6.2vh);
+    }
+
+    .ph:not([data-ph-static]) .ph__intro {
+      grid-area: intro;
+      max-inline-size: 34rem;
+      font-size: var(--fs-body);
+    }
+
+    .ph:not([data-ph-static]) .ph__track {
+      position: relative;
+      block-size: calc(100vh + var(--ph-count) * var(--ph-step));
+    }
+
+    .ph:not([data-ph-static]) .ph__stage {
+      position: sticky;
+      inset-block-start: 0;
+      display: flex;
+      block-size: 100vh;
+      padding-block: calc(var(--header-h) + clamp(1rem, 3.5vh, 3rem)) clamp(1rem, 3.5vh, 2.75rem);
+    }
+
+    .ph:not([data-ph-static]) .ph__frame {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+    }
+
+    .ph:not([data-ph-static]) .ph__values {
+      display: grid;
+      align-items: end;
+      gap: 0;
+    }
+
+    /* All six values share one cell; only the current one is visible. */
+    .ph:not([data-ph-static]) .ph-value {
+      grid-area: 1 / 1;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      grid-template-areas:
+        'mark head'
+        'mark body';
+      grid-template-rows: auto auto;
+      align-content: end;
+      column-gap: var(--grid-gap);
+      row-gap: min(var(--space-5), 2.6vh);
+      pointer-events: none;
+    }
+
+    .ph:not([data-ph-static]) .ph-value.is-active {
+      pointer-events: auto;
+    }
+
+    .ph:not([data-ph-static]) .ph-value__mark {
+      align-self: end;
+      margin-inline-start: -0.04em; /* optical: Sora's side bearing */
+    }
+
+    .ph:not([data-ph-static]) .ph-value__letter {
+      will-change: transform;
+    }
+
+    /* Short stages: the rail index already shows where you are. */
+    @media (max-height: 47.99em) {
+      .ph:not([data-ph-static]) .ph-value__index {
+        display: none;
+      }
+    }
+
+    .ph:not([data-ph-static]) .ph-value__rule {
+      display: none;
+    }
+
+    .ph:not([data-ph-static]) .ph-value__head {
+      gap: min(var(--space-2), 1vh);
+      padding-block-end: 0;
+      align-self: end;
+    }
+
+    .ph:not([data-ph-static]) .ph-value__name {
+      font-size: min(var(--fs-h1), 7.4vh);
+      letter-spacing: var(--ls-display);
+    }
+
+    .ph:not([data-ph-static]) .ph-value__deva {
+      font-size: min(clamp(1.25rem, 0.9rem + 0.8vw, 1.75rem), 3.6vh);
+    }
+
+    .ph:not([data-ph-static]) .ph-value__body {
+      gap: min(var(--space-5), 2.4vh);
+      padding-block-end: clamp(0.75rem, 2.5vh, 1.5rem);
+    }
+
+    .ph:not([data-ph-static]) .ph-value__meaning {
+      font-size: min(var(--fs-h3), 3.7vh);
+      line-height: 1.2;
+      max-inline-size: 24ch;
+    }
+
+    .ph:not([data-ph-static]) .ph-value__practice {
+      max-inline-size: 52ch;
+      font-size: min(var(--fs-lead), max(1rem, 2.5vh));
+      line-height: 1.55;
+    }
+
+    /* State before the scrubbed timeline takes over (same as progress 0). */
+    .ph:not([data-ph-static]) .ph-value:not(:first-child) .ph-value__letter {
+      transform: translateY(104%);
+    }
+
+    .ph:not([data-ph-static]) .ph-value:not(:first-child) [data-ph-part] {
+      opacity: 0;
+    }
+
+    /* ---- Rail: the level line, its progress, and the index ------------- */
+    .ph:not([data-ph-static]) .ph__rail {
+      display: block;
+    }
+
+    .ph__line {
+      position: relative;
+      block-size: var(--line);
+      background: var(--line-color);
+    }
+
+    .ph__fill {
+      position: absolute;
+      inset: 0;
+      background: var(--fg);
+      transform-origin: left center;
+      transform: scaleX(0);
+    }
+
+    /* The triangle (the A's counter, 32° slope) hangs from the line, its tip
+       marking the reading position. */
+    .ph__pointer {
+      position: absolute;
+      inset-inline: 0;
+      inset-block-start: 100%;
+      display: flex;
+      justify-content: flex-end;
+      transform: translateX(-100%);
+      pointer-events: none;
+    }
+
+    .ph__pointer svg {
+      inline-size: 0.75rem;
+      block-size: auto;
+      fill: var(--c-purple);
+    }
+
+    .ph__index ol {
+      display: grid;
+      grid-template-columns: repeat(var(--ph-count), minmax(0, 1fr));
+    }
+
+    .ph__link {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-block-size: 2.75rem;
+      margin-block-start: min(1.25rem, 2vh);
+      color: var(--fg-muted);
+      font-size: var(--fs-small);
+      font-weight: var(--fw-semibold);
+      text-decoration: none;
+      transition: color var(--dur-1) var(--ease-out);
+    }
+
+    .ph__link-letter {
+      display: inline-grid;
+      place-items: center;
+      inline-size: 2rem;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: var(--line) solid transparent;
+      font-family: var(--font-display);
+      font-weight: var(--fw-bold);
+      font-size: 0.875rem;
+      line-height: 1;
+      transition: border-color var(--dur-1) var(--ease-out);
+    }
+
+    .ph__link:hover,
+    .ph__link:focus-visible {
+      color: var(--fg);
+    }
+
+    .ph__link:hover .ph__link-name {
+      text-decoration: underline;
+      text-underline-offset: 0.25em;
+    }
+
+    /* The sun ring frames the current value. */
+    .ph__link[aria-current] {
+      color: var(--fg);
+    }
+
+    .ph__link[aria-current] .ph__link-letter {
+      border-color: var(--c-saffron);
+    }
+  }
+
+</style>

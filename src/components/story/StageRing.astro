@@ -1,0 +1,76 @@
+---
+/**
+ * <StageRing number="01" /> — a stage number framed by the sun ring
+ * (the saffron ring of the O, guidelines p.10).
+ *
+ * Sizes: sm (timeline markers), lg (stage detail sections).
+ * `dim` starts the ring unlit (soft grey) so a timeline can light it saffron
+ * with the `is-lit` class on any ancestor.
+ */
+interface Props {
+  number: string;
+  size?: 'sm' | 'lg';
+  dim?: boolean;
+  class?: string;
+}
+
+const { number, size = 'sm', dim = false, class: className } = Astro.props;
+---
+
+<span class:list={['stage-ring', `stage-ring--${size}`, { 'stage-ring--dim': dim }, className]} aria-hidden="true">
+  <span class="stage-ring__num">{number}</span>
+</span>
+
+<style>
+  .stage-ring {
+    --_size: 4rem;
+    --_ring: var(--c-saffron);
+    --_num: var(--fg);
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    inline-size: var(--_size);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    /* Ring weight follows the O of the wordmark: about 1/9 of its diameter. */
+    border: calc(var(--_size) * 0.11) solid var(--_ring);
+    background: var(--bg);
+    color: var(--_num);
+    font-family: var(--font-display);
+    font-weight: var(--fw-bold);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    transition:
+      border-color var(--dur-2) var(--ease-out),
+      color var(--dur-2) var(--ease-out);
+  }
+
+  .stage-ring--sm {
+    --_size: 4rem;
+    font-size: 1.0625rem;
+  }
+
+  .stage-ring--lg {
+    --_size: clamp(9rem, 6rem + 14vw, 19rem);
+    font-size: calc(var(--_size) * 0.3);
+  }
+
+  .stage-ring__num {
+    /* optical centring: Sora figures sit slightly high in their line box */
+    transform: translateY(0.02em);
+  }
+
+  /* Unlit state for timelines; `.is-lit` on an ancestor lights it. */
+  .stage-ring--dim {
+    --_ring: color-mix(in srgb, var(--fg) 20%, var(--bg));
+    --_num: var(--fg-muted);
+  }
+
+  :global(.is-lit) > .stage-ring--dim,
+  :global(.is-lit) .stage-ring--dim {
+    --_ring: var(--c-saffron);
+    --_num: var(--fg);
+  }
+</style>

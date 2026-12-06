@@ -1,0 +1,67 @@
+---
+/**
+ * <SpamGuard /> — hidden fields every enquiry form carries:
+ * form type, source page, the honeypot, the time-trap stamp and, when a
+ * site key is configured, the Cloudflare Turnstile widget (its script is
+ * loaded lazily by src/scripts/forms.ts, only when the form is used).
+ */
+import { PUBLIC_TURNSTILE_SITE_KEY } from 'astro:env/client';
+import { HONEYPOT_FIELD, STARTED_AT_FIELD, type FormType } from '@/lib/forms/options';
+
+interface Props {
+  formType: FormType;
+  id: string;
+}
+
+const { formType, id } = Astro.props;
+---
+
+<input type="hidden" name="formType" value={formType} />
+<input type="hidden" name="page" value={Astro.url.pathname} data-page-field />
+<input type="hidden" name={STARTED_AT_FIELD} value="" data-started-at />
+
+<!-- Honeypot: invisible to people and assistive tech; bots fill it in. -->
+<div class="hp" aria-hidden="true">
+  <label for={`${id}-${HONEYPOT_FIELD}`}>Website</label>
+  <input type="text" id={`${id}-${HONEYPOT_FIELD}`} name={HONEYPOT_FIELD} tabindex="-1" autocomplete="off" value="" />
+</div>
+
+{
+  PUBLIC_TURNSTILE_SITE_KEY && (
+    <div class="turnstile">
+      <div class="turnstile__widget" data-turnstile data-sitekey={PUBLIC_TURNSTILE_SITE_KEY} />
+      <noscript>
+        <p class="turnstile__note">
+          Our spam check needs JavaScript. Please enable it, or reach us on WhatsApp or by email.
+        </p>
+      </noscript>
+    </div>
+  )
+}
+
+<style>
+  .hp {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .turnstile {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .turnstile__widget:empty {
+    display: none;
+  }
+
+  .turnstile__note {
+    font-size: var(--fs-small);
+    color: var(--fg-muted);
+  }
+</style>

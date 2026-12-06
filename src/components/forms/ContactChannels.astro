@@ -1,0 +1,341 @@
+---
+/**
+ * <ContactChannels /> — direct ways to reach ANJORA INDIA as large, tappable
+ * rows (WhatsApp, call, email), then location, hours and social profiles.
+ */
+import Icon from '@/components/ui/Icon.astro';
+import type { IconName } from '@/components/ui/icons';
+import { site } from '@/config/site';
+import { mailtoUrl, telUrl, whatsappUrl } from '@/lib/contact';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+
+const channels: {
+  label: string;
+  value: string;
+  href: string;
+  icon: IconName;
+  external?: boolean;
+  track: string;
+}[] = [
+  {
+    label: 'WhatsApp',
+    value: 'Chat with us',
+    href: whatsappUrl(),
+    icon: 'whatsapp',
+    external: true,
+    track: 'whatsapp_click',
+  },
+  { label: 'Call', value: site.contact.phoneDisplay, href: telUrl(), icon: 'phone', track: 'phone_click' },
+  {
+    label: 'Email',
+    value: site.contact.email,
+    href: mailtoUrl('Enquiry from anjoraindia.com'),
+    icon: 'mail',
+    track: 'email_click',
+  },
+];
+---
+
+<div class:list={['channels', className]}>
+  <ul class="channels__list" role="list" data-reveal-stagger="80">
+    {
+      channels.map((c) => (
+        <li data-reveal>
+          <a
+            class="channel"
+            href={c.href}
+            target={c.external ? '_blank' : undefined}
+            rel={c.external ? 'noopener' : undefined}
+            data-track={c.track}
+          >
+            <span class="channel__icon" aria-hidden="true">
+              <Icon name={c.icon} size={24} />
+            </span>
+            <span class="channel__body">
+              <span class="channel__label">{c.label}</span>
+              <span class="channel__value">{c.value}</span>
+            </span>
+            <span class="channel__arrow" aria-hidden="true">
+              <Icon name={c.external ? 'arrow-up-right' : 'arrow-right'} size={22} />
+            </span>
+            {c.external && <span class="sr-only"> (opens in a new tab)</span>}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+
+  <dl class="channels__info" data-reveal style="--reveal-delay:240">
+    <div class="channels__fact">
+      <dt><Icon name="map-pin" size={20} />Based in</dt>
+      <dd>{site.contact.location}</dd>
+    </div>
+    {
+      site.contact.hours && (
+        <div class="channels__fact">
+          <dt><Icon name="clock" size={20} />Hours</dt>
+          <dd>{site.contact.hours}</dd>
+        </div>
+      )
+    }
+  </dl>
+
+  {
+    site.social.length > 0 && (
+      <div class="channels__social" data-reveal style="--reveal-delay:320">
+        <p class="channels__social-label" id="channels-social-label">Follow @anjoraindia</p>
+        <ul class="channels__social-list" role="list" aria-labelledby="channels-social-label">
+          {site.social.map((s) => (
+            <li>
+              <a class="social" href={s.url} target="_blank" rel="noopener me" aria-label={`${s.label} (opens in a new tab)`}>
+                <Icon name={s.id} size={20} />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .channels {
+    display: grid;
+    gap: var(--space-7);
+  }
+
+  .channels__list {
+    border-block-start: var(--line) solid var(--fg);
+  }
+
+  .channels__list > li {
+    border-block-end: 1px solid var(--line-color);
+  }
+
+  /* ---- Channel row ------------------------------------------------------ */
+  .channel {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem;
+    min-block-size: 5.5rem;
+    padding: 1rem 1rem 1rem 0;
+    color: var(--fg);
+    text-decoration: none;
+    overflow: hidden;
+    transition: color var(--dur-1) var(--ease-out);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* A charcoal fill rises from the baseline, like the buttons. */
+  .channel::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--c-charcoal);
+    transform: translateY(101%);
+    transition: transform var(--dur-1) var(--ease-out);
+  }
+
+  .channel:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .channel__icon {
+    display: grid;
+    place-items: center;
+    inline-size: 3.25rem;
+    block-size: 3.25rem;
+    border: 1px solid var(--line-color);
+    background: var(--bg-raised);
+    color: var(--c-charcoal);
+    transition:
+      background-color var(--dur-1) var(--ease-out),
+      border-color var(--dur-1) var(--ease-out),
+      color var(--dur-1) var(--ease-out),
+      transform var(--dur-1) var(--ease-out);
+  }
+
+  .channel__body {
+    display: grid;
+    gap: 0.125rem;
+    min-inline-size: 0;
+    transition: transform var(--dur-1) var(--ease-out);
+  }
+
+  .channel__label {
+    font-size: var(--fs-eyebrow);
+    font-weight: var(--fw-semibold);
+    letter-spacing: var(--ls-eyebrow);
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    transition: color var(--dur-1) var(--ease-out);
+  }
+
+  .channel__value {
+    font-family: var(--font-display);
+    font-size: clamp(1.0625rem, 0.95rem + 0.6vw, 1.375rem);
+    font-weight: var(--fw-semibold);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+  }
+
+  .channel__arrow {
+    display: grid;
+    place-items: center;
+    transition: transform var(--dur-1) var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    .channel:hover {
+      color: var(--c-ivory);
+    }
+
+    .channel:hover .channel__icon,
+    .channel:hover .channel__body {
+      transform: translateX(1rem);
+    }
+
+    .channel:hover::before {
+      transform: translateY(0);
+    }
+
+    .channel:hover .channel__label {
+      color: var(--c-grey);
+    }
+
+    .channel:hover .channel__icon {
+      background: transparent;
+      border-color: rgb(245 240 230 / 0.2);
+      color: var(--c-saffron);
+    }
+
+    .channel:hover .channel__arrow {
+      transform: translateX(0.25rem);
+    }
+  }
+
+  .channel:focus-visible {
+    color: var(--c-ivory);
+  }
+
+  .channel:focus-visible .channel__icon,
+  .channel:focus-visible .channel__body {
+    transform: translateX(1rem);
+  }
+
+  .channel:focus-visible::before {
+    transform: translateY(0);
+  }
+
+  .channel:focus-visible .channel__label {
+    color: var(--c-grey);
+  }
+
+  .channel:focus-visible .channel__icon {
+    background: transparent;
+    border-color: rgb(245 240 230 / 0.2);
+    color: var(--c-saffron);
+  }
+
+  /* ---- Facts ------------------------------------------------------------- */
+  .channels__info {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .channels__fact {
+    display: grid;
+    align-content: start;
+    gap: 0.375rem;
+  }
+
+  .channels__fact dt {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--fs-eyebrow);
+    font-weight: var(--fw-semibold);
+    letter-spacing: var(--ls-eyebrow);
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+
+  .channels__fact dd {
+    margin: 0;
+    padding-inline-start: calc(20px + 0.5rem);
+    font-weight: var(--fw-semibold);
+  }
+
+  /* ---- Social ------------------------------------------------------------ */
+  .channels__social {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .channels__social-label {
+    font-size: var(--fs-eyebrow);
+    font-weight: var(--fw-semibold);
+    letter-spacing: var(--ls-eyebrow);
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+
+  .channels__social-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .social {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    inline-size: 3rem;
+    block-size: 3rem;
+    border: 1px solid var(--line-color);
+    color: var(--c-charcoal);
+    overflow: hidden;
+    transition:
+      color var(--dur-1) var(--ease-out),
+      border-color var(--dur-1) var(--ease-out);
+  }
+
+  .social::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--c-charcoal);
+    transform: translateY(101%);
+    transition: transform var(--dur-1) var(--ease-out);
+  }
+
+  .social:hover,
+  .social:focus-visible {
+    color: var(--c-ivory);
+    border-color: var(--c-charcoal);
+  }
+
+  .social:hover::before,
+  .social:focus-visible::before {
+    transform: translateY(0);
+  }
+
+  @media (min-width: 30em) {
+    .channels__info {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

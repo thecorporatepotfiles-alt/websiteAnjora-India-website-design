@@ -1,8 +1,185 @@
 ---
-/** STUB — to be implemented. */
+/**
+ * /thank-you/ — shown after a form is sent without JavaScript (the API
+ * redirects here). Not indexed. Reads ?type=contact|project to tailor copy,
+ * so it is rendered on demand rather than prerendered.
+ */
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PageHero from '@/components/sections/PageHero.astro';
+import NextSteps from '@/components/forms/NextSteps.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { site } from '@/config/site';
+import { mailtoUrl, telUrl, whatsappUrl } from '@/lib/contact';
+
+export const prerender = false;
+
+Astro.response.headers.set('X-Robots-Tag', 'noindex');
+Astro.response.headers.set('Cache-Control', 'no-store');
+
+const typeParam = Astro.url.searchParams.get('type');
+const type = typeParam === 'project' || typeParam === 'contact' ? typeParam : 'default';
+
+const copy = {
+  project: {
+    eyebrow: 'Project enquiry received',
+    lead: 'Your project enquiry is with us. We review every enquiry personally and will get back to you to understand your goals and suggest the right next step.',
+  },
+  contact: {
+    eyebrow: 'Message received',
+    lead: 'Your message is with us. We read every enquiry personally and will get back to you soon.',
+  },
+  default: {
+    eyebrow: 'Enquiry received',
+    lead: 'Your enquiry is with us. We review every enquiry personally and will get back to you soon.',
+  },
+}[type];
+
+const waMessage =
+  type === 'project'
+    ? "Hello ANJORA INDIA! I've just sent a project enquiry through your website."
+    : "Hello ANJORA INDIA! I've just sent a message through your website.";
 ---
-<BaseLayout title="Thank you">
-  <PageHero eyebrow="Message received" title="Thank you" crumbs={[{ name: 'Home', path: '/' }, { name: 'Thank you', path: Astro.url.pathname }]} />
+
+<BaseLayout
+  title="Thank You"
+  description="Thank you for contacting ANJORA INDIA. Here is what happens next."
+  noindex
+  whatsappMessage={waMessage}
+>
+  <PageHero eyebrow={copy.eyebrow} title="Thank you." upper size="display" lead={copy.lead}>
+    <a class="btn btn--primary" href="/">
+      Back to home
+      <Icon name="arrow-right" size={18} />
+    </a>
+    <a class="btn btn--secondary" href="/services/">
+      Explore our services
+      <Icon name="arrow-right" size={18} />
+    </a>
+  </PageHero>
+
+  <section class="ty section surface-ivory" aria-labelledby="ty-next-title">
+    <div class="container ty__grid">
+      <div class="ty__steps">
+        <p class="eyebrow eyebrow--ring" data-reveal="fade">What happens next</p>
+        <h2 class="t-h2 t-upper ty__title" id="ty-next-title" data-reveal>Here is what to expect.</h2>
+        <div data-reveal style="--reveal-delay:120">
+          <NextSteps level="h3" />
+        </div>
+      </div>
+
+      <aside class="ty__aside surface-white" aria-labelledby="ty-sooner-title" data-reveal style="--reveal-delay:160">
+        <h2 class="t-h4 t-upper ty__aside-title" id="ty-sooner-title">Need us sooner?</h2>
+        <p class="ty__aside-text">Message us on WhatsApp, call or email. Mention your enquiry and we will pick it up from there.</p>
+        <ul class="ty__links" role="list">
+          <li>
+            <a class="ty__link" href={whatsappUrl(waMessage)} target="_blank" rel="noopener" data-track="whatsapp_click">
+              <Icon name="whatsapp" size={20} />
+              <span>WhatsApp us<span class="sr-only"> (opens in a new tab)</span></span>
+              <Icon name="arrow-up-right" size={18} class="ty__link-arrow" />
+            </a>
+          </li>
+          <li>
+            <a class="ty__link" href={telUrl()} data-track="phone_click">
+              <Icon name="phone" size={20} />
+              <span>{site.contact.phoneDisplay}</span>
+              <Icon name="arrow-right" size={18} class="ty__link-arrow" />
+            </a>
+          </li>
+          <li>
+            <a class="ty__link" href={mailtoUrl('Following up on my enquiry')} data-track="email_click">
+              <Icon name="mail" size={20} />
+              <span>{site.contact.email}</span>
+              <Icon name="arrow-right" size={18} class="ty__link-arrow" />
+            </a>
+          </li>
+        </ul>
+        <p class="ty__more">
+          Meanwhile, see <a href="/our-approach/">how we work</a> or learn more <a href="/about/">about ANJORA INDIA</a>.
+        </p>
+      </aside>
+    </div>
+  </section>
 </BaseLayout>
+
+<style>
+  .ty__grid {
+    display: grid;
+    gap: var(--space-8);
+    align-items: start;
+  }
+
+  .ty__steps {
+    display: grid;
+    gap: var(--space-5);
+    max-inline-size: 40rem;
+  }
+
+  .ty__title {
+    max-inline-size: 16ch;
+    margin-block-end: var(--space-3);
+  }
+
+  .ty__aside {
+    display: grid;
+    gap: var(--space-4);
+    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    border-block-start: var(--line) solid var(--c-charcoal);
+  }
+
+  .ty__aside-text {
+    font-size: var(--fs-small);
+    color: var(--fg-muted);
+  }
+
+  .ty__links {
+    border-block-start: 1px solid var(--line-color);
+  }
+
+  .ty__links li {
+    border-block-end: 1px solid var(--line-color);
+  }
+
+  .ty__link {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
+    min-block-size: 3.5rem;
+    font-weight: var(--fw-semibold);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .ty__link :global(.ty__link-arrow) {
+    transition: transform var(--dur-1) var(--ease-out);
+  }
+
+  .ty__link:hover :global(.ty__link-arrow),
+  .ty__link:focus-visible :global(.ty__link-arrow) {
+    transform: translateX(0.25rem);
+  }
+
+  .ty__link:hover span {
+    text-decoration: underline;
+    text-decoration-color: var(--c-saffron);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
+  }
+
+  .ty__more {
+    font-size: var(--fs-small);
+    color: var(--fg-muted);
+  }
+
+  .ty__more a {
+    color: var(--fg);
+    font-weight: var(--fw-semibold);
+  }
+
+  @media (min-width: 64em) {
+    .ty__grid {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: clamp(3rem, 1rem + 4vw, 6rem);
+    }
+  }
+</style>

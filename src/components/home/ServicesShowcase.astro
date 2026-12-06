@@ -1,8 +1,197 @@
 ---
-/** STUB — to be implemented. */
+/**
+ * Home — Our services (brief §3, Section 3).
+ * All services as premium interactive cards, plus the three disciplines that
+ * show ANJORA is far more than a social media agency.
+ */
+import { getCollection } from 'astro:content';
+import Icon from '@/components/ui/Icon.astro';
+import ServiceCard from '@/components/services/ServiceCard.astro';
+import ServiceCtaTile from '@/components/services/ServiceCtaTile.astro';
+import ServiceGrid from '@/components/services/ServiceGrid.astro';
+import { categoryCounts, sortServices } from '@/components/services/service-utils';
+import { ctas } from '@/config/site';
+
+const services = sortServices(await getCollection('services'));
+const disciplines = categoryCounts(services);
 ---
-<section class="section surface-charcoal" id="services" aria-labelledby="services-title">
+
+<section class="section surface-charcoal svc-showcase" id="services" aria-labelledby="services-title">
+  <div class="svc-showcase__decor" aria-hidden="true">
+    <span class="svc-showcase__ring"></span>
+  </div>
+
   <div class="container">
-    <h2 id="services-title" class="t-h2">Our services</h2>
+    <div class="svc-showcase__head">
+      <div class="svc-showcase__intro">
+        <p class="eyebrow eyebrow--ring" data-reveal="fade">Our services</p>
+        <h2 id="services-title" class="t-h1 t-upper svc-showcase__title" data-reveal>
+          Everything your brand needs to <span class="accent">matter.</span>
+        </h2>
+      </div>
+
+      <div class="svc-showcase__aside">
+        <p class="t-lead svc-showcase__lead" data-reveal style="--reveal-delay:100">
+          We are far more than a social media agency. Strategy, advertising, content, design, brand identity and
+          event creative work together under one roof, so every touchpoint pulls in the same direction.
+        </p>
+
+        <ul role="list" class="svc-disciplines" data-reveal-stagger="80">
+          {
+            disciplines.map((d) => (
+              <li data-reveal="fade">
+                <a class="svc-disciplines__link" href={`/services/?category=${d.key}`}>
+                  <span class="svc-disciplines__label">{d.label}</span>
+                  <span class="svc-disciplines__count">
+                    {d.count} {d.count === 1 ? 'service' : 'services'}
+                  </span>
+                  <Icon name="arrow-right" size={18} />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <ServiceGrid id="services-grid" columns="4" class="svc-showcase__grid">
+      {services.map((service, i) => <ServiceCard service={service} delay={(i % 4) * 70} />)}
+      <ServiceCtaTile
+        tone="saffron"
+        title="Not sure where to start?"
+        text="Tell us about your brand and goals. We will recommend the right mix of services."
+        primary={ctas.startProject}
+        secondary={{ label: 'View all services', href: '/services/' }}
+        delay={(services.length % 4) * 70}
+      />
+    </ServiceGrid>
   </div>
 </section>
+
+<style>
+  .svc-showcase {
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  /* A large, quiet sun ring off the top-right edge. */
+  .svc-showcase__decor {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .svc-showcase__ring {
+    position: absolute;
+    inset-block-start: clamp(-14rem, -10vw, -6rem);
+    inset-inline-end: clamp(-16rem, -12vw, -7rem);
+    inline-size: clamp(18rem, 36vw, 38rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: clamp(3rem, 6.3vw, 6.75rem) solid var(--c-saffron);
+    opacity: 0.06;
+  }
+
+  .svc-showcase__head {
+    display: grid;
+    gap: var(--space-6);
+    margin-block-end: clamp(2.5rem, 1.5rem + 4vw, 5rem);
+  }
+
+  .svc-showcase__intro {
+    display: grid;
+    gap: var(--space-4);
+    align-content: start;
+  }
+
+  .svc-showcase__title {
+    max-inline-size: 15ch;
+  }
+
+  .svc-showcase__aside {
+    display: grid;
+    gap: var(--space-6);
+    align-content: end;
+  }
+
+  .svc-showcase__lead {
+    max-inline-size: 38rem;
+  }
+
+  /* Disciplines — three category links on level lines. */
+  .svc-disciplines {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-block-start: 1px solid var(--line-color);
+  }
+
+  .svc-disciplines li {
+    border-block-end: 1px solid var(--line-color);
+  }
+
+  .svc-disciplines__link {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: var(--space-4);
+    min-block-size: 3.5rem;
+    padding-block: var(--space-3);
+    text-decoration: none;
+    color: var(--fg);
+  }
+
+  .svc-disciplines__link::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 -1px;
+    block-size: var(--line);
+    background: var(--c-saffron);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform var(--dur-2) var(--ease-out);
+  }
+
+  .svc-disciplines__label {
+    font-family: var(--font-display);
+    font-size: var(--fs-h4);
+    font-weight: var(--fw-semibold);
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+  }
+
+  .svc-disciplines__count {
+    font-size: var(--fs-caption);
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--detail);
+    white-space: nowrap;
+  }
+
+  .svc-disciplines__link :global(.icon) {
+    color: var(--c-saffron);
+    transition: transform var(--dur-1) var(--ease-out);
+  }
+
+  .svc-disciplines__link:hover::before,
+  .svc-disciplines__link:focus-visible::before {
+    transform: scaleX(1);
+  }
+
+  .svc-disciplines__link:hover :global(.icon),
+  .svc-disciplines__link:focus-visible :global(.icon) {
+    transform: translateX(0.25rem);
+  }
+
+  @media (min-width: 64em) {
+    .svc-showcase__head {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-8);
+      align-items: end;
+    }
+  }
+</style>

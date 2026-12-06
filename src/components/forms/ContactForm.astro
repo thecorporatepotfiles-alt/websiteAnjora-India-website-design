@@ -1,0 +1,100 @@
+---
+/**
+ * <ContactForm /> — the short contact form: name, email, phone (optional),
+ * message and consent.
+ */
+import { LIMITS, PHONE_PATTERN } from '@/lib/forms/options';
+import ConsentField from './ConsentField.astro';
+import EnquiryForm from './EnquiryForm.astro';
+import FormField from './FormField.astro';
+
+interface Props {
+  labelledBy?: string;
+}
+
+const { labelledBy } = Astro.props;
+const id = 'contact-form';
+---
+
+<EnquiryForm
+  formType="contact"
+  id={id}
+  labelledBy={labelledBy}
+  submitLabel="Send message"
+  submitNote="We use your details only to reply to your enquiry."
+  successText="Your message is with us. We read every enquiry personally and will get back to you soon."
+>
+  <div class="contact-grid">
+    <FormField
+      id={`${id}-name`}
+      name="name"
+      label="Your name"
+      required
+      wide
+      autocomplete="name"
+      autocapitalize="words"
+      spellcheck={false}
+      minlength={LIMITS.name.min}
+      maxlength={LIMITS.name.max}
+      msgRequired="Please enter your name."
+      msgShort="Please enter your name."
+    />
+    <FormField
+      id={`${id}-email`}
+      name="email"
+      label="Email address"
+      type="email"
+      inputmode="email"
+      required
+      autocomplete="email"
+      autocapitalize="off"
+      spellcheck={false}
+      maxlength={LIMITS.email.max}
+      msgRequired="Please enter your email address."
+      msgFormat="Please enter a valid email address, like name@company.com."
+    />
+    <FormField
+      id={`${id}-phone`}
+      name="phone"
+      label="Phone number"
+      type="tel"
+      inputmode="tel"
+      autocomplete="tel"
+      pattern={PHONE_PATTERN}
+      maxlength={LIMITS.phone.max}
+      hint="Include your country code if you are outside India."
+      msgFormat="Please enter a valid phone number, using digits, spaces, + or -."
+    />
+    <FormField
+      id={`${id}-message`}
+      name="message"
+      label="Your message"
+      as="textarea"
+      rows={6}
+      required
+      wide
+      counter
+      minlength={LIMITS.contactMessage.min}
+      maxlength={LIMITS.contactMessage.max}
+      placeholder="Tell us a little about your brand and what you need."
+      msgRequired="Please enter your message."
+      msgShort={`Please tell us a little more (at least ${LIMITS.contactMessage.min} characters).`}
+    />
+  </div>
+
+  <ConsentField id={`${id}-consent`} />
+</EnquiryForm>
+
+<style>
+  .contact-grid {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  @media (min-width: 48em) {
+    .contact-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-5) var(--space-4);
+    }
+  }
+</style>

@@ -1,0 +1,221 @@
+---
+/**
+ * <ApproachStrip /> — the four stages of how ANJORA works, as a compact strip.
+ * Sun-ring numerals sit on one straight level line. Links to /our-approach/.
+ */
+import Icon from '@/components/ui/Icon.astro';
+import { approachStages } from '@/data/brand-story';
+
+interface Props {
+  surface?: 'ivory' | 'white' | 'charcoal';
+  eyebrow?: string;
+  title?: string;
+  lead?: string;
+  linkLabel?: string;
+  id?: string;
+}
+
+const {
+  surface = 'white',
+  eyebrow = 'How we work',
+  title = 'Discover. Strategise. Create. Grow.',
+  lead = 'Every engagement follows the same clear process, so you always know what happens next and why.',
+  linkLabel = 'See our approach',
+  id = 'approach-strip',
+} = Astro.props;
+---
+
+<section class:list={['section', 'section--sm', 'approach-strip', `surface-${surface}`]} aria-labelledby={`${id}-title`}>
+  <div class="container">
+    <div class="approach-strip__head">
+      <div class="approach-strip__intro">
+        <p class="eyebrow eyebrow--ring" data-reveal="fade">{eyebrow}</p>
+        <h2 id={`${id}-title`} class="t-h2 t-upper approach-strip__title" data-reveal>{title}</h2>
+      </div>
+      <div class="approach-strip__aside" data-reveal style="--reveal-delay:120">
+        <p class="approach-strip__lead">{lead}</p>
+        <a class="link approach-strip__link" href="/our-approach/">
+          {linkLabel}
+          <Icon name="arrow-right" size={18} />
+        </a>
+      </div>
+    </div>
+
+    <div class="approach-strip__strip">
+      <span class="approach-strip__track" aria-hidden="true" data-reveal="line"></span>
+      <ol role="list" class="approach-strip__list" data-reveal-stagger="90">
+      {
+        approachStages.map((stage) => (
+          <li class="stage" data-reveal>
+            <span class="stage__ring" aria-hidden="true">
+              {stage.number}
+            </span>
+            <div class="stage__copy">
+              <h3 class="stage__title">
+                <span class="sr-only">{stage.number}. </span>
+                {stage.title}
+              </h3>
+              <p class="stage__text">{stage.summary}</p>
+            </div>
+          </li>
+        ))
+      }
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .approach-strip__head {
+    display: grid;
+    gap: var(--space-5);
+    margin-block-end: clamp(2.5rem, 1.75rem + 3vw, 4.5rem);
+  }
+
+  .approach-strip__intro {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .approach-strip__title {
+    max-inline-size: 16ch;
+  }
+
+  .approach-strip__aside {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+    align-content: end;
+  }
+
+  .approach-strip__lead {
+    max-inline-size: 34rem;
+    font-size: var(--fs-lead);
+    line-height: 1.55;
+    color: var(--fg-muted);
+  }
+
+  .approach-strip__link {
+    min-block-size: 2.75rem;
+  }
+
+  /* ---- The strip ------------------------------------------------------- */
+  .approach-strip__strip {
+    --ring: 3.5rem;
+    position: relative;
+  }
+
+  .approach-strip__list {
+    position: relative;
+    display: grid;
+    gap: var(--space-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* The level line the numerals sit on (desktop). */
+  .approach-strip__track {
+    display: none;
+  }
+
+  .stage {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--ring) minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: start;
+    align-content: start;
+  }
+
+  /* Small screens: a vertical line joins one ring to the next. */
+  .stage:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    inset-block: calc(var(--ring) / 2) calc(var(--space-6) * -1);
+    inset-inline-start: calc(var(--ring) / 2 - 1px);
+    inline-size: var(--line);
+    background: var(--fg);
+  }
+
+  /* The sun ring framing each stage number. */
+  .stage__ring {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: var(--ring);
+    block-size: var(--ring);
+    border-radius: 50%;
+    border: 0.4rem solid var(--c-saffron);
+    background: var(--bg);
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--fg);
+  }
+
+  .stage__copy {
+    display: grid;
+    gap: var(--space-2);
+    padding-block-start: 0.5rem;
+  }
+
+  .stage__title {
+    font-family: var(--font-display);
+    font-size: var(--fs-h4);
+    font-weight: var(--fw-semibold);
+    line-height: 1.25;
+  }
+
+  .stage__text {
+    max-inline-size: 30rem;
+    font-size: var(--fs-small);
+    line-height: 1.6;
+    color: var(--fg-muted);
+  }
+
+  @media (min-width: 48em) {
+    .approach-strip__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--grid-gap);
+      row-gap: var(--space-7);
+    }
+
+    .stage:not(:last-child)::before {
+      display: none;
+    }
+  }
+
+  @media (min-width: 64em) {
+    .approach-strip__head {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-8);
+      align-items: end;
+    }
+
+    .approach-strip__list {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .approach-strip__track {
+      display: block;
+      position: absolute;
+      inset-block: calc(var(--ring) / 2 - 1px) auto;
+      inset-inline: 0;
+      block-size: var(--line);
+      background: var(--fg);
+    }
+
+    .stage {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-5);
+    }
+
+    .stage__copy {
+      padding-block-start: 0;
+      padding-inline-end: var(--space-4);
+    }
+  }
+</style>

@@ -1,0 +1,248 @@
+---
+/**
+ * <StageTimeline /> — the four stages of our approach on one level line.
+ *
+ * Horizontal from 64em (the line runs through the sun-ring markers), vertical
+ * below. With motion allowed, the line draws as you scroll and each marker
+ * lights saffron as the line reaches it (src/scripts/story/timeline.ts).
+ * Without JS or with reduced motion it is shown finished.
+ *
+ *   compact  rings + titles only (an index), no summaries
+ *   linked   titles link to `#stage-<slug>` sections on the same page
+ */
+import Icon from '@/components/ui/Icon.astro';
+import StageRing from '@/components/story/StageRing.astro';
+import { approachStages } from '@/data/brand-story';
+import { stageId } from '@/components/story/ids';
+
+interface Props {
+  compact?: boolean;
+  linked?: boolean;
+  /** Heading level for stage titles. */
+  level?: 'h3' | 'h4';
+  class?: string;
+}
+
+const { compact = false, linked = false, level = 'h3', class: className } = Astro.props;
+const Title = level;
+---
+
+<div class:list={['tl', { 'tl--compact': compact }, className]} data-timeline>
+  <ol class="tl__list" role="list">
+    {
+      approachStages.map((stage, i) => (
+        <li class="tl-stage" data-tl-stage>
+          <div class="tl-stage__rail" aria-hidden="true">
+            <span class="tl-stage__marker" data-tl-marker>
+              <StageRing number={stage.number} dim />
+            </span>
+            {i < approachStages.length - 1 && (
+              <span class="tl-stage__seg">
+                <span class="tl-stage__fill" data-tl-fill />
+              </span>
+            )}
+          </div>
+          <div class="tl-stage__body">
+            <span class="tl-stage__icon">
+              <Icon name={stage.icon} size={28} />
+            </span>
+            <Title class="t-h4 tl-stage__title">
+              <span class="sr-only">Stage {stage.number}: </span>
+              {linked ? (
+                <a class="tl-stage__link" href={`#${stageId(stage.title)}`}>
+                  {stage.title}
+                  <Icon name="arrow-down" size={18} />
+                </a>
+              ) : (
+                stage.title
+              )}
+            </Title>
+            {!compact && <p class="tl-stage__summary">{stage.summary}</p>}
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<script>
+  import { initTimelines } from '@/scripts/story/timeline';
+  initTimelines();
+</script>
+
+<style>
+  .tl {
+    --tl-ring: 4rem;
+    --tl-gap: var(--space-7);
+    --tl-line: var(--detail); /* muted gold on charcoal, charcoal on light */
+    position: relative;
+  }
+
+  .tl__list {
+    display: grid;
+    gap: var(--tl-gap);
+  }
+
+  /* ---- Vertical (mobile / tablet) ------------------------------------- */
+  .tl-stage {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--tl-ring) minmax(0, 1fr);
+    column-gap: clamp(1.25rem, 4vw, 2.5rem);
+    align-items: start;
+  }
+
+  .tl-stage__rail {
+    position: relative;
+    align-self: stretch;
+  }
+
+  .tl-stage__marker {
+    position: relative;
+    z-index: 1;
+    display: block;
+  }
+
+  /* The segment runs from this marker's centre to the next marker's centre. */
+  .tl-stage__seg {
+    position: absolute;
+    inset-block-start: calc(var(--tl-ring) / 2);
+    inset-inline-start: calc(var(--tl-ring) / 2 - 1px);
+    inline-size: var(--line);
+    block-size: calc(100% + var(--tl-gap));
+    background: var(--line-color);
+  }
+
+  .tl-stage__fill {
+    position: absolute;
+    inset: 0;
+    background: var(--tl-line);
+    transform-origin: top center;
+    transform: scaleY(var(--seg, 1));
+  }
+
+  .tl-stage__body {
+    display: grid;
+    gap: var(--space-3);
+    padding-block-start: 0.35rem;
+  }
+
+  .tl-stage__icon {
+    display: inline-flex;
+    color: var(--fg);
+    transition:
+      opacity var(--dur-2) var(--ease-out),
+      transform var(--dur-2) var(--ease-out);
+  }
+
+  .tl-stage__title {
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+  }
+
+  .tl-stage__summary {
+    max-inline-size: 34rem;
+    color: var(--fg-muted);
+    transition: opacity var(--dur-3) var(--ease-out);
+  }
+
+  .tl-stage__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: 2.75rem;
+    text-decoration: none;
+  }
+
+  .tl-stage__link :global(.icon) {
+    color: var(--fg-muted);
+    transition: transform var(--dur-1) var(--ease-out);
+  }
+
+  .tl-stage__link:hover :global(.icon),
+  .tl-stage__link:focus-visible :global(.icon) {
+    transform: translateY(0.2rem);
+  }
+
+  .tl-stage__link:hover {
+    text-decoration: underline;
+    text-decoration-thickness: var(--line);
+    text-decoration-color: var(--accent);
+    text-underline-offset: 0.3em;
+  }
+
+  /* Before JS (or without it) the timeline is shown finished. */
+  .tl:not([data-tl-ready]) :global(.stage-ring--dim) {
+    --_ring: var(--c-saffron);
+    --_num: var(--fg);
+  }
+
+  /* While animating: upcoming stages wait quietly until the line arrives. */
+  .tl[data-tl-ready] .tl-stage:not(.is-lit) .tl-stage__icon {
+    opacity: 0.45;
+  }
+
+  /* 0.75 keeps the muted text above 4.5:1 on charcoal while it waits. */
+  .tl[data-tl-ready] .tl-stage:not(.is-lit) .tl-stage__summary {
+    opacity: 0.75;
+  }
+
+  .tl--compact {
+    --tl-gap: var(--space-5);
+  }
+
+  .tl--compact .tl-stage {
+    align-items: center;
+  }
+
+  .tl--compact .tl-stage__body {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--space-3);
+    padding-block-start: 0;
+  }
+
+  /* ---- Horizontal (desktop) ------------------------------------------- */
+  @media (min-width: 64em) {
+    .tl {
+      --tl-gap: var(--grid-gap);
+    }
+
+    .tl__list {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      column-gap: var(--tl-gap);
+    }
+
+    .tl-stage {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+      row-gap: var(--space-6);
+    }
+
+    .tl-stage__rail {
+      align-self: auto;
+    }
+
+    .tl-stage__seg {
+      inset-block-start: calc(var(--tl-ring) / 2 - 1px);
+      inset-inline-start: calc(var(--tl-ring) / 2);
+      inline-size: calc(100% + var(--tl-gap));
+      block-size: var(--line);
+    }
+
+    .tl-stage__fill {
+      transform-origin: left center;
+      transform: scaleX(var(--seg, 1));
+    }
+
+    .tl-stage__body {
+      padding-block-start: 0;
+      padding-inline-end: var(--space-4);
+    }
+
+    .tl--compact .tl-stage__body {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--space-2);
+    }
+  }
+</style>

@@ -1,0 +1,159 @@
+---
+/**
+ * <FormSuccess /> — replaces the form after a successful submission (with
+ * JavaScript). Focus moves to its heading; the region is a polite live region.
+ */
+import Icon from '@/components/ui/Icon.astro';
+import { whatsappUrl } from '@/lib/contact';
+
+interface Props {
+  id: string;
+  title?: string;
+  text: string;
+  whatsappMessage?: string;
+  /** Label of the button that brings the form back (empty to omit). */
+  againLabel?: string;
+}
+
+const { id, title = 'Thank you.', text, whatsappMessage, againLabel = 'Send another message' } = Astro.props;
+---
+
+<div class="form-success" id={`${id}-success`} aria-live="polite" data-success hidden>
+  <div class="form-success__mark" aria-hidden="true">
+    <span class="form-success__ring"></span>
+    <Icon name="check" size={28} accent={false} />
+  </div>
+  <h2 class="t-h2 form-success__title" tabindex="-1" data-success-title data-default-title={title}>{title}</h2>
+  <p class="t-lead form-success__text">{text}</p>
+  <hr class="level-line form-success__rule" />
+  <p class="form-success__next">Prefer to talk now? We are on WhatsApp too.</p>
+  <div class="form-success__actions">
+    <a
+      class="btn btn--primary"
+      href={whatsappUrl(whatsappMessage)}
+      target="_blank"
+      rel="noopener"
+      data-track="whatsapp_click"
+    >
+      <Icon name="whatsapp" size={18} />
+      Chat on WhatsApp<span class="sr-only"> (opens in a new tab)</span>
+    </a>
+    <a class="btn btn--secondary" href="/services/">
+      Explore our services
+      <Icon name="arrow-right" size={18} />
+    </a>
+  </div>
+  {
+    againLabel && (
+      <button type="button" class="link form-success__again" data-success-again>
+        <Icon name="arrow-left" size={18} />
+        {againLabel}
+      </button>
+    )
+  }
+</div>
+
+<style>
+  .form-success {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-5);
+    animation: success-rise var(--dur-3) var(--ease-out) both;
+  }
+
+  .form-success__mark {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: 4.5rem;
+    block-size: 4.5rem;
+    color: var(--fg);
+  }
+
+  /* The sun ring frames the tick and settles into place. */
+  .form-success__ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 0.625rem solid var(--c-saffron);
+    animation: ring-settle var(--dur-3) var(--ease-out) 0.1s both;
+  }
+
+  .form-success__mark :global(.icon) {
+    position: relative;
+    animation: success-rise var(--dur-2) var(--ease-out) 0.35s both;
+  }
+
+  .form-success__title {
+    font-size: clamp(1.875rem, 1.3rem + 2vw, 3rem);
+    text-transform: uppercase;
+    max-inline-size: 16ch;
+  }
+
+  .form-success__title:focus {
+    outline: none;
+  }
+
+  .form-success__title:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 4px;
+  }
+
+  .form-success__text {
+    max-inline-size: 36rem;
+  }
+
+  .form-success__rule {
+    max-inline-size: 4rem;
+    color: var(--fg);
+  }
+
+  .form-success__next {
+    font-weight: var(--fw-semibold);
+  }
+
+  .form-success__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .form-success__again {
+    min-block-size: 2.75rem;
+    font-size: var(--fs-small);
+    color: var(--fg);
+  }
+
+  .form-success__again:hover :global(.icon) {
+    transform: translateX(-0.25em);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .form-success,
+    .form-success__ring,
+    .form-success__mark :global(.icon) {
+      animation: none;
+    }
+  }
+
+  @keyframes success-rise {
+    from {
+      opacity: 0;
+      transform: translateY(1rem);
+    }
+  }
+
+  @keyframes ring-settle {
+    from {
+      opacity: 0;
+      transform: scale(0.7);
+    }
+  }
+
+  @media (max-width: 30em) {
+    .form-success__actions,
+    .form-success__actions :global(.btn) {
+      inline-size: 100%;
+    }
+  }
+</style>

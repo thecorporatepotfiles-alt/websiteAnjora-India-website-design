@@ -1,8 +1,112 @@
 ---
-/** STUB — to be implemented. */
+/**
+ * Home · Our approach (brief §3, Section 6) — four stages on one level line.
+ * Desktop: a horizontal timeline whose muted-gold line draws as you scroll,
+ * lighting each sun-ring marker saffron as it arrives. Mobile: the same line
+ * runs downward. Details live on /our-approach/.
+ */
+import Icon from '@/components/ui/Icon.astro';
+import StageTimeline from '@/components/story/StageTimeline.astro';
 ---
-<section class="section surface-charcoal" id="approach" aria-labelledby="approach-title">
-  <div class="container">
-    <h2 id="approach-title" class="t-h2">Our approach</h2>
+
+<section class="approach section surface-charcoal" id="approach" aria-labelledby="approach-title">
+  <div class="approach__decor" aria-hidden="true">
+    <span class="approach__slope"></span>
+  </div>
+
+  <div class="container approach__inner">
+    <header class="approach__head">
+      <div class="approach__title-wrap">
+        <p class="eyebrow eyebrow--ring" data-reveal="fade">Our approach</p>
+        <h2 id="approach-title" class="t-h2 t-upper approach__title" data-reveal>
+          From insight to <span class="accent">impact</span> in four stages.
+        </h2>
+      </div>
+      <div class="approach__aside">
+        <p class="t-lead approach__lead" data-reveal style="--reveal-delay:120">
+          A clear, collaborative process. You always know where your project stands, what comes next and why.
+        </p>
+        <a class="btn btn--secondary approach__cta" href="/our-approach/" data-reveal style="--reveal-delay:200">
+          See how we work
+          <Icon name="arrow-right" size={20} />
+        </a>
+      </div>
+    </header>
+
+    <StageTimeline class="approach__timeline" />
   </div>
 </section>
+
+<style>
+  .approach {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+  }
+
+  .approach__inner {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: clamp(3rem, 2rem + 4vw, 6rem);
+  }
+
+  .approach__head {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .approach__title-wrap {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .approach__title {
+    max-inline-size: 16ch;
+  }
+
+  .approach__aside {
+    display: grid;
+    gap: var(--space-5);
+    justify-items: start;
+    align-content: end;
+  }
+
+  .approach__lead {
+    max-inline-size: 30rem;
+  }
+
+  .approach__decor {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* A raised charcoal panel whose edge leans at the A's slope (32° from
+     upright): skewing from the bottom-left corner keeps the angle exact at
+     any section height. Clipped by the section. */
+  .approach__slope {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 8%;
+    inline-size: 200vw;
+    background: var(--c-charcoal-2);
+    transform: skewX(calc(var(--slope-angle) * -1));
+    transform-origin: 0 100%;
+  }
+
+  @media (min-width: 64em) {
+    .approach__slope {
+      inset-inline-start: 50%;
+    }
+  }
+
+  @media (min-width: 64em) {
+    .approach__head {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: end;
+      gap: var(--grid-gap);
+    }
+  }
+</style>

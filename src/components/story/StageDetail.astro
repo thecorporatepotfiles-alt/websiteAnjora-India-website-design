@@ -1,0 +1,203 @@
+---
+/**
+ * <StageDetail /> — one stage of our approach as a full section
+ * (/our-approach/): the number in a large sun ring, the stage title, its
+ * summary, what we do, what you get at the end and what we need from you.
+ * Alternates sides on desktop (`flip`).
+ */
+import Icon from '@/components/ui/Icon.astro';
+import StageRing from '@/components/story/StageRing.astro';
+import { stageId } from '@/components/story/ids';
+import type { ApproachStage } from '@/data/brand-story';
+
+interface Props {
+  stage: ApproachStage;
+  total: number;
+  /** What the client has in hand at the end of this stage. */
+  outcome: string;
+  /** What we need from the client during this stage. */
+  need: string;
+  surface?: 'ivory' | 'white';
+  flip?: boolean;
+}
+
+const { stage, total, outcome, need, surface = 'white', flip = false } = Astro.props;
+const id = stageId(stage.title);
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<section
+  class:list={['stage section', `surface-${surface}`, { 'stage--flip': flip }]}
+  id={id}
+  aria-labelledby={`${id}-title`}
+>
+  <div class="container stage__grid">
+    <div class="stage__visual" data-reveal>
+      <StageRing number={stage.number} size="lg" />
+    </div>
+
+    <div class="stage__content">
+      <header class="stage__head">
+        <p class="eyebrow stage__eyebrow" data-reveal="fade">
+          <Icon name={stage.icon} size={22} />
+          <span>Stage {stage.number} of {pad(total)}</span>
+        </p>
+        <h2 id={`${id}-title`} class="t-display t-upper stage__title" data-reveal>{stage.title}</h2>
+        <p class="t-lead stage__summary" data-reveal style="--reveal-delay:100">{stage.summary}</p>
+      </header>
+
+      <div class="stage__details">
+        <div class="stage__block" data-reveal style="--reveal-delay:160">
+          <h3 class="stage__label tagline">What we do</h3>
+          <ul class="stage__activities" role="list">
+            {stage.activities.map((activity) => <li>{activity}</li>)}
+          </ul>
+        </div>
+
+        <div class="stage__block stage__block--panel" data-reveal style="--reveal-delay:240">
+          <h3 class="stage__label tagline">What you get</h3>
+          <p class="stage__outcome">{outcome}</p>
+          <hr class="rule stage__rule" />
+          <h3 class="stage__label tagline">What we need from you</h3>
+          <p class="stage__need">{need}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .stage {
+    padding-block: clamp(4rem, 2.5rem + 5vw, 8rem);
+  }
+
+  .stage__grid {
+    display: grid;
+    gap: clamp(2.5rem, 1.5rem + 4vw, 5rem);
+  }
+
+  .stage__visual {
+    display: grid;
+    justify-items: start;
+    align-content: start;
+    gap: var(--space-5);
+  }
+
+  .stage__content {
+    display: grid;
+    gap: clamp(2.5rem, 1.8rem + 2.5vw, 4rem);
+  }
+
+  .stage__head {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .stage__eyebrow {
+    color: var(--fg);
+  }
+
+  .stage__eyebrow :global(.icon) {
+    --icon-size: 1.375rem;
+  }
+
+  .stage__title {
+    /* The level line: the stage title sits on one straight 2px rule. */
+    padding-block-end: var(--space-4);
+    border-block-end: var(--line) solid var(--fg);
+  }
+
+  .stage__summary {
+    max-inline-size: 38rem;
+  }
+
+  .stage__details {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .stage__block {
+    display: grid;
+    gap: var(--space-4);
+    align-content: start;
+  }
+
+  .stage__label {
+    font-size: 0.6875rem;
+    color: var(--fg);
+  }
+
+  .stage__activities li {
+    position: relative;
+    padding-block: 0.875rem;
+    padding-inline-start: 1.75rem;
+    border-block-end: 1px solid var(--line-color);
+    font-weight: var(--fw-medium);
+  }
+
+  .stage__activities li:first-child {
+    border-block-start: 1px solid var(--line-color);
+  }
+
+  /* A short saffron level mark (decorative; never text). */
+  .stage__activities li::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: calc(0.875rem + 0.8em);
+    inline-size: 0.875rem;
+    block-size: var(--line);
+    background: var(--accent);
+  }
+
+  .stage__block--panel {
+    padding: clamp(1.5rem, 1rem + 2vw, 2.25rem);
+    background: var(--bg-raised);
+    border-block-start: var(--line) solid var(--fg);
+  }
+
+  .stage__outcome {
+    font-family: var(--font-display);
+    font-size: var(--fs-h4);
+    font-weight: var(--fw-semibold);
+    line-height: 1.4;
+  }
+
+  .stage__rule {
+    margin-block: var(--space-2);
+  }
+
+  .stage__need {
+    color: var(--fg-muted);
+  }
+
+  @media (min-width: 48em) {
+    .stage__details {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: var(--grid-gap);
+    }
+  }
+
+  @media (min-width: 64em) {
+    .stage__grid {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: var(--grid-gap);
+      align-items: start;
+    }
+
+    .stage__visual {
+      position: sticky;
+      inset-block-start: calc(var(--header-h) + var(--space-6));
+    }
+
+    .stage--flip .stage__visual {
+      order: 2;
+      justify-items: end;
+      text-align: end;
+    }
+
+    .stage--flip .stage__grid {
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    }
+  }
+</style>

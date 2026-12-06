@@ -1,0 +1,118 @@
+---
+/**
+ * <SubmitButton /> — the form's submit button with a "Sending…" state.
+ * Nothing spins: while sending, a saffron level line draws across the
+ * button's base, again and again (static under reduced motion).
+ */
+import Icon from '@/components/ui/Icon.astro';
+
+interface Props {
+  label: string;
+  note?: string;
+}
+
+const { label, note } = Astro.props;
+---
+
+<div class="submit" data-submit-row>
+  <button type="submit" class="btn btn--primary btn--lg submit__btn" data-submit>
+    <span class="submit__label" data-submit-label>{label}</span>
+    <span class="submit__busy">Sending…</span>
+    <Icon name="send" size={20} class="submit__icon" />
+    <span class="submit__line" aria-hidden="true"></span>
+  </button>
+  {note && <p class="submit__note">{note}</p>}
+</div>
+
+<style>
+  .submit {
+    display: grid;
+    gap: var(--space-3);
+    justify-items: start;
+  }
+
+  .submit__btn {
+    min-inline-size: 14rem;
+  }
+
+  .submit__busy {
+    display: none;
+  }
+
+  .submit__line {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    block-size: 3px;
+    background: var(--c-saffron);
+    transform: scaleX(0);
+    transform-origin: left center;
+    pointer-events: none;
+  }
+
+  .submit__note {
+    font-size: var(--fs-caption);
+    color: var(--fg-muted);
+    max-inline-size: 34rem;
+  }
+
+  /* ---- Sending --------------------------------------------------------- */
+  /* Busy, not disabled-looking: keep full strength while sending. */
+  .submit__btn[aria-busy='true'] {
+    cursor: progress;
+    opacity: 1;
+  }
+
+  .submit__btn[aria-busy='true']::before {
+    transform: translateY(101%);
+  }
+
+  .submit__btn[aria-busy='true'] .submit__label {
+    display: none;
+  }
+
+  .submit__btn[aria-busy='true'] .submit__busy {
+    display: inline;
+  }
+
+  .submit__btn[aria-busy='true'] :global(.submit__icon) {
+    transform: translateX(0.25rem);
+    opacity: 0.6;
+  }
+
+  .submit__btn[aria-busy='true'] .submit__line {
+    animation: submit-line 1.2s var(--ease-in-out) infinite;
+  }
+
+  @keyframes submit-line {
+    0% {
+      transform: scaleX(0);
+      transform-origin: left center;
+    }
+    50% {
+      transform: scaleX(1);
+      transform-origin: left center;
+    }
+    50.01% {
+      transform-origin: right center;
+    }
+    100% {
+      transform: scaleX(0);
+      transform-origin: right center;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .submit__btn[aria-busy='true'] .submit__line {
+      animation: none;
+      transform: scaleX(1);
+    }
+  }
+
+  @media (max-width: 47.99em) {
+    .submit,
+    .submit__btn {
+      inline-size: 100%;
+    }
+  }
+</style>

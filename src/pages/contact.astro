@@ -1,8 +1,146 @@
 ---
-/** STUB — to be implemented. */
+/**
+ * /contact/ — direct channels (WhatsApp, call, email, location, hours,
+ * social) beside a short contact form; then a band to the project enquiry.
+ */
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PageHero from '@/components/sections/PageHero.astro';
+import CtaBand from '@/components/sections/CtaBand.astro';
+import ContactChannels from '@/components/forms/ContactChannels.astro';
+import ContactForm from '@/components/forms/ContactForm.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { whatsappUrl } from '@/lib/contact';
+import { breadcrumbSchema, webPageSchema } from '@/lib/seo/schema';
+
+const path = '/contact/';
+const description =
+  'Contact ANJORA INDIA on WhatsApp, by phone or email, or send us a message. Tell us about your brand and we will help you find the right next step.';
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Contact', path },
+];
 ---
-<BaseLayout title="Contact">
-  <PageHero eyebrow="Contact" title="Contact" crumbs={[{ name: 'Home', path: '/' }, { name: 'Contact', path: Astro.url.pathname }]} />
+
+<BaseLayout
+  title="Contact Us"
+  description={description}
+  jsonLd={[
+    webPageSchema({ name: 'Contact ANJORA INDIA', description, path, type: 'ContactPage' }),
+    breadcrumbSchema(crumbs),
+  ]}
+>
+  <PageHero
+    eyebrow="Contact"
+    title="Let’s talk."
+    upper
+    size="display"
+    lead="Tell us about your brand, your goals or the challenge in front of you. Reach us directly, or send a message and we will take it from there."
+    crumbs={crumbs}
+  >
+    <a class="btn btn--primary" href={whatsappUrl()} target="_blank" rel="noopener" data-track="whatsapp_click">
+      <Icon name="whatsapp" size={18} />
+      Chat on WhatsApp<span class="sr-only"> (opens in a new tab)</span>
+    </a>
+    <a class="btn btn--secondary" href="#write-to-us">
+      Send a message
+      <Icon name="arrow-down" size={18} />
+    </a>
+  </PageHero>
+
+  <section class="contact section section--sm surface-ivory">
+    <div class="container contact__grid">
+      <div class="contact__direct">
+        <header class="contact__head">
+          <p class="eyebrow eyebrow--ring" data-reveal="fade">Direct lines</p>
+          <h2 class="t-h3 t-upper contact__title" data-reveal>Talk to us directly.</h2>
+          <p class="contact__intro" data-reveal style="--reveal-delay:80">
+            Message, call or email, whichever suits you. For a quick question, WhatsApp is often the easiest.
+          </p>
+        </header>
+        <ContactChannels />
+      </div>
+
+      <div class="contact__panel surface-white" data-reveal style="--reveal-delay:120">
+        <header class="contact__head contact__head--panel">
+          <p class="eyebrow eyebrow--ring">Send a message</p>
+          <h2 class="t-h3 t-upper contact__title" id="write-to-us">Write to us.</h2>
+        </header>
+        <ContactForm labelledBy="write-to-us" />
+      </div>
+    </div>
+  </section>
+
+  <CtaBand
+    id="contact-cta"
+    title="Planning a bigger project?"
+    text="Share a detailed brief with the services you need, your budget and your timeline. We review every enquiry personally and suggest the right next step."
+    primary={{ label: 'Start a Project', href: '/start-a-project/' }}
+    secondary={{ label: 'Explore Our Services', href: '/services/' }}
+  />
 </BaseLayout>
+
+<style>
+  .contact__grid {
+    display: grid;
+    gap: var(--space-8);
+    align-items: start;
+  }
+
+  .contact__head {
+    display: grid;
+    gap: var(--space-3);
+    margin-block-end: var(--space-6);
+  }
+
+  .contact__head--panel {
+    margin-block-end: var(--space-5);
+  }
+
+  .contact__title {
+    max-inline-size: 18ch;
+  }
+
+  .contact__intro {
+    max-inline-size: 30rem;
+    color: var(--fg-muted);
+  }
+
+  /* The form sits on a white panel, its top corner cut at the A's slope. */
+  .contact__panel {
+    --cut-h: 3.5rem;
+    position: relative;
+    padding: clamp(1.5rem, 0.9rem + 2.6vw, 3.5rem);
+    clip-path: polygon(
+      0 0,
+      calc(100% - var(--cut-h) * var(--slope-ratio)) 0,
+      100% var(--cut-h),
+      100% 100%,
+      0 100%
+    );
+  }
+
+  /* Small screens: the panel runs edge to edge for wider inputs. */
+  @media (max-width: 47.99em) {
+    .contact__panel {
+      --cut-h: 2.5rem;
+      margin-inline: calc(var(--gutter) * -1);
+      padding-inline: var(--gutter);
+    }
+  }
+
+  @media (min-width: 64em) {
+    .contact__grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: clamp(3rem, 1rem + 4vw, 6.5rem);
+    }
+
+  }
+
+  /* Sticky only where the column fits in the viewport. */
+  @media (min-width: 64em) and (min-height: 52em) {
+    .contact__direct {
+      position: sticky;
+      inset-block-start: calc(var(--header-h) + var(--space-5));
+    }
+  }
+</style>

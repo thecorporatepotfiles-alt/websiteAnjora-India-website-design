@@ -1,0 +1,270 @@
+---
+/**
+ * <ProjectForm /> — the detailed project enquiry, in three short steps on
+ * one page: about you, your project, final details.
+ * Services come from the services collection (sorted by order, grouped by
+ * category); ?service=<slug> pre-ticks one on the client.
+ */
+import { getCollection } from 'astro:content';
+import { serviceCategories, type ServiceCategory } from '@/data/services-meta';
+import type { IconName } from '@/components/ui/icons';
+import {
+  BUDGET_OPTIONS,
+  CONTACT_METHODS,
+  LIMITS,
+  PHONE_PATTERN,
+  REFERRAL_OPTIONS,
+  TIMELINE_OPTIONS,
+} from '@/lib/forms/options';
+import ChoiceTiles, { type TileGroup } from './ChoiceTiles.astro';
+import ConsentField from './ConsentField.astro';
+import EnquiryForm from './EnquiryForm.astro';
+import FormField from './FormField.astro';
+
+interface Props {
+  labelledBy?: string;
+  whatsappMessage?: string;
+}
+
+const { labelledBy, whatsappMessage } = Astro.props;
+const id = 'project-form';
+
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+const serviceGroups: TileGroup[] = (Object.keys(serviceCategories) as ServiceCategory[])
+  .map((category) => ({
+    label: serviceCategories[category].label,
+    options: services
+      .filter((s) => s.data.category === category)
+      .map((s) => ({ value: s.id, label: s.data.shortTitle, icon: s.data.icon as IconName })),
+  }))
+  .filter((g) => g.options.length > 0);
+
+const methodIcons: Record<string, IconName> = { email: 'mail', phone: 'phone', whatsapp: 'whatsapp' };
+const contactMethodGroup: TileGroup[] = [
+  { options: CONTACT_METHODS.map((m) => ({ value: m.value, label: m.label, icon: methodIcons[m.value] })) },
+];
+
+const steps = [
+  { n: '01', id: `${id}-step-1`, title: 'About you' },
+  { n: '02', id: `${id}-step-2`, title: 'Your project' },
+  { n: '03', id: `${id}-step-3`, title: 'Final details' },
+];
+---
+
+<EnquiryForm
+  formType="project"
+  id={id}
+  labelledBy={labelledBy}
+  submitLabel="Send project enquiry"
+  submitNote="We use your details only to respond to your enquiry. No newsletters, no sharing."
+  successText="Your project enquiry is with us. We review every enquiry personally and will get back to you to understand your goals and suggest the right next step."
+  successAgainLabel=""
+  whatsappMessage={whatsappMessage}
+>
+  <!-- Step 1 ------------------------------------------------------------- -->
+  <section class="step" aria-labelledby={steps[0]!.id}>
+    <h2 class="step__title" id={steps[0]!.id}>
+      <span class="step__n" aria-hidden="true">{steps[0]!.n}</span>
+      <span class="t-upper">{steps[0]!.title}</span>
+    </h2>
+    <div class="step__grid">
+      <FormField
+        id={`${id}-name`}
+        name="name"
+        label="Your name"
+        required
+        autocomplete="name"
+        autocapitalize="words"
+        spellcheck={false}
+        minlength={LIMITS.name.min}
+        maxlength={LIMITS.name.max}
+        msgRequired="Please enter your name."
+        msgShort="Please enter your name."
+      />
+      <FormField
+        id={`${id}-company`}
+        name="company"
+        label="Company or brand name"
+        autocomplete="organization"
+        spellcheck={false}
+        maxlength={LIMITS.company.max}
+      />
+      <FormField
+        id={`${id}-email`}
+        name="email"
+        label="Email address"
+        type="email"
+        inputmode="email"
+        required
+        autocomplete="email"
+        autocapitalize="off"
+        spellcheck={false}
+        maxlength={LIMITS.email.max}
+        msgRequired="Please enter your email address."
+        msgFormat="Please enter a valid email address, like name@company.com."
+      />
+      <FormField
+        id={`${id}-phone`}
+        name="phone"
+        label="Phone or WhatsApp number"
+        type="tel"
+        inputmode="tel"
+        required
+        autocomplete="tel"
+        pattern={PHONE_PATTERN}
+        maxlength={LIMITS.phone.max}
+        hint="Include your country code if you are outside India."
+        msgRequired="Please enter your phone or WhatsApp number."
+        msgFormat="Please enter a valid phone number, using digits, spaces, + or -."
+      />
+      <div class="step__wide">
+        <ChoiceTiles
+          id={`${id}-contact-method`}
+          name="contactMethod"
+          legend="How should we contact you?"
+          type="radio"
+          layout="row"
+          required
+          checked={['email']}
+          groups={contactMethodGroup}
+          msgRequired="Please choose how you would like us to contact you."
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- Step 2 ------------------------------------------------------------- -->
+  <section class="step" aria-labelledby={steps[1]!.id}>
+    <h2 class="step__title" id={steps[1]!.id}>
+      <span class="step__n" aria-hidden="true">{steps[1]!.n}</span>
+      <span class="t-upper">{steps[1]!.title}</span>
+    </h2>
+    <div class="step__grid">
+      <div class="step__wide">
+        <ChoiceTiles
+          id={`${id}-services`}
+          name="services"
+          legend="Services you are interested in"
+          type="checkbox"
+          hint="Choose any that apply, or leave them all if you are not sure yet."
+          groups={serviceGroups}
+        />
+      </div>
+      <FormField
+        id={`${id}-budget`}
+        name="budget"
+        label="Budget range"
+        as="select"
+        required
+        options={BUDGET_OPTIONS}
+        emptyOption="Select a range"
+        msgRequired="Please choose a budget range, or “Not sure yet”."
+      />
+      <FormField
+        id={`${id}-timeline`}
+        name="timeline"
+        label="Timeline"
+        as="select"
+        required
+        options={TIMELINE_OPTIONS}
+        emptyOption="Select a timeline"
+        msgRequired="Please choose a timeline, or “Just exploring”."
+      />
+      <FormField
+        id={`${id}-message`}
+        name="message"
+        label="Project details"
+        as="textarea"
+        rows={7}
+        required
+        wide
+        counter
+        minlength={LIMITS.projectMessage.min}
+        maxlength={LIMITS.projectMessage.max}
+        hint="Your goals, audience, what you have today and what success looks like. Links to your website or social profiles help."
+        msgRequired="Please tell us about your project."
+        msgShort={`Please tell us a little more (at least ${LIMITS.projectMessage.min} characters).`}
+      />
+    </div>
+  </section>
+
+  <!-- Step 3 ------------------------------------------------------------- -->
+  <section class="step" aria-labelledby={steps[2]!.id}>
+    <h2 class="step__title" id={steps[2]!.id}>
+      <span class="step__n" aria-hidden="true">{steps[2]!.n}</span>
+      <span class="t-upper">{steps[2]!.title}</span>
+    </h2>
+    <div class="step__grid">
+      <FormField
+        id={`${id}-referral`}
+        name="referral"
+        label="How did you hear about us?"
+        as="select"
+        options={REFERRAL_OPTIONS}
+        emptyOption="Choose one"
+      />
+      <div class="step__wide">
+        <ConsentField id={`${id}-consent`} />
+      </div>
+    </div>
+  </section>
+</EnquiryForm>
+
+<style>
+  .step {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .step + .step {
+    padding-block-start: var(--space-4);
+  }
+
+  /* Step headings sit on the level line. */
+  .step__title {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    padding-block-end: 0.875rem;
+    border-block-end: var(--line) solid var(--fg);
+    font-size: var(--fs-h4);
+    font-weight: var(--fw-bold);
+    letter-spacing: 0.01em;
+  }
+
+  /* The sun ring frames the step number. */
+  .step__n {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    border-radius: 50%;
+    border: 0.25rem solid var(--c-saffron);
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-weight: var(--fw-bold);
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .step__grid {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .step__wide {
+    min-inline-size: 0;
+  }
+
+  @media (min-width: 48em) {
+    .step__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-5) var(--space-4);
+    }
+
+    .step__wide {
+      grid-column: 1 / -1;
+    }
+  }
+</style>
