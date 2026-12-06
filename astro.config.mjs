@@ -21,7 +21,7 @@ const hasPortfolioEntries = (() => {
   }
 })();
 
-const SITEMAP_EXCLUDE = ['/thank-you/', '/404/', '/api/'];
+const SITEMAP_EXCLUDE = ['/thank-you/', '/api/'];
 
 export default defineConfig({
   site: SITE_URL,

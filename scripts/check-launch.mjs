@@ -60,7 +60,6 @@ const attr = (html, re) => html.match(re)?.[1];
 for (const file of htmlFiles) {
   const route = '/' + relative(client, file).split('\\').join('/').replace(/index\.html$/, '');
   const html = await readFile(file, 'utf8');
-  const is404 = route === '/404.html' || route === '/404/';
 
   if (!/<html[^>]+lang="[^"]+"/.test(html)) err(`${route}: <html> has no lang`);
   const title = attr(html, /<title>([^<]*)<\/title>/);
@@ -69,7 +68,7 @@ for (const file of htmlFiles) {
   const desc = attr(html, /<meta name="description" content="([^"]*)"/);
   if (!desc) err(`${route}: missing meta description`);
   else if (desc.length < 50 || desc.length > 170) warn(`${route}: description is ${desc.length} characters (aim 70–160)`);
-  if (!is404 && !/<link rel="canonical" href="https:\/\/[^"]+"/.test(html)) err(`${route}: missing absolute canonical`);
+  if (!/<link rel="canonical" href="https:\/\/[^"]+"/.test(html)) err(`${route}: missing absolute canonical`);
   if (!/<meta property="og:image" content="https:\/\/[^"]+"/.test(html)) err(`${route}: missing og:image`);
   const h1s = html.match(/<h1[\s>]/g)?.length ?? 0;
   if (h1s !== 1) err(`${route}: ${h1s} <h1> elements (expected 1)`);

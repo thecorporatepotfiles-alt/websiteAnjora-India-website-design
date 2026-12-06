@@ -9,6 +9,7 @@ interface Props {
 const { message } = Astro.props;
 ---
 
+<aside class="wa-fab-region" aria-label="Quick contact">
 <a
   class="wa-fab"
   href={whatsappUrl(message)}
@@ -21,6 +22,7 @@ const { message } = Astro.props;
   <Icon name="whatsapp" size={26} />
   <span class="wa-fab__label" aria-hidden="true">Chat with us</span>
 </a>
+</aside>
 
 <script>
   // Step aside while the button would cover a call to action marked
