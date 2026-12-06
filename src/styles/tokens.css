@@ -1,0 +1,191 @@
+/* ==========================================================================
+   ANJORA INDIA — Design tokens
+   Source of truth: ANJORA INDIA Brand Identity Guidelines v1.0 (Dec 2026).
+   Never introduce brand colours that are not listed here.
+   ========================================================================== */
+
+:root {
+  /* ---- Brand colour (guidelines p.6) ------------------------------------ */
+  --c-saffron: #e58a24; /* Royal Saffron — the brand colour. The O, the disc. */
+  --c-charcoal: #17191f; /* Deep Charcoal — letters, text, dark grounds. */
+  --c-ivory: #f5f0e6; /* Warm Ivory — the main ground. */
+  --c-purple: #6b2fb3; /* Royal Purple — the triangle only. Rare highlights. */
+  --c-gold: #c49a55; /* Muted Gold — fine detail on charcoal. Never on saffron. */
+  --c-grey: #a6a8ae; /* Soft Grey — dividers (and muted text on charcoal). */
+  --c-white: #ffffff; /* White — paper. */
+
+  /* ---- Derived tones (depth within the system, not new brand colours) ---- */
+  --c-charcoal-2: #1d1f26; /* raised surface on charcoal */
+  --c-charcoal-3: #252831; /* card / hover surface on charcoal */
+  --c-charcoal-4: #30333d; /* borders on charcoal */
+  --c-ivory-2: #ece5d6; /* recessed surface on ivory */
+  --c-ink-muted: #4d4f57; /* secondary text on ivory/white — 7.1:1 on ivory */
+  --c-error: #b42318; /* functional: form errors only */
+  --c-success: #1f7a4d; /* functional: form success only */
+
+  /* ---- Typography (guidelines p.9) -------------------------------------- */
+  --font-display: var(--font-sora, 'Sora'), 'Inter', system-ui, sans-serif;
+  --font-body: var(--font-manrope, 'Manrope'), 'Inter', system-ui, sans-serif;
+  --font-deva: var(--font-devanagari, 'Noto Sans Devanagari'), sans-serif;
+
+  /* Fluid type scale — 360px → 1440px viewports */
+  --fs-hero: clamp(2.5rem, 1.35rem + 5.1vw, 6rem);
+  --fs-display: clamp(2.375rem, 1.3rem + 4.6vw, 5.5rem);
+  --fs-h1: clamp(2.125rem, 1.35rem + 3.3vw, 4.25rem);
+  --fs-h2: clamp(1.875rem, 1.3rem + 2.4vw, 3.5rem);
+  --fs-h3: clamp(1.375rem, 1.15rem + 0.95vw, 1.875rem);
+  --fs-h4: clamp(1.125rem, 1.04rem + 0.38vw, 1.375rem);
+  --fs-lead: clamp(1.0625rem, 0.98rem + 0.38vw, 1.3125rem);
+  --fs-body: clamp(1rem, 0.97rem + 0.12vw, 1.0625rem);
+  --fs-small: 0.9375rem;
+  --fs-caption: 0.8125rem;
+  --fs-eyebrow: 0.75rem;
+
+  --lh-tight: 1.02;
+  --lh-heading: 1.1;
+  --lh-snug: 1.3;
+  --lh-body: 1.6;
+
+  --ls-display: -0.025em;
+  --ls-heading: -0.015em;
+  --ls-eyebrow: 0.2em;
+  --ls-tagline: 0.34em; /* Tagline: Manrope 600 · caps · 0.34em */
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  /* ---- Space ------------------------------------------------------------- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --space-10: 8rem;
+  --space-11: 10rem;
+
+  --section-pad: clamp(4.5rem, 2.6rem + 8vw, 10rem);
+  --section-pad-sm: clamp(3.5rem, 2.4rem + 4.5vw, 6.5rem);
+  --gutter: clamp(1.25rem, 0.55rem + 3vw, 3rem);
+  --container: 82.5rem; /* 1320px */
+  --container-narrow: 52rem;
+  --grid-gap: clamp(1rem, 0.6rem + 1.6vw, 2rem);
+
+  /* ---- Shape -------------------------------------------------------------
+     Geometric and level, like the symbol: square corners by default.
+     The slope is the A's angle, about 32° from upright (guidelines p.10). */
+  --radius-0: 0;
+  --radius-1: 2px;
+  --radius-pill: 999px;
+  --slope-angle: 32deg;
+  --slope-ratio: 0.6249; /* tan(32°): horizontal run per unit of height */
+
+  --line-thin: 1px;
+  --line: 2px; /* the level line & icon stroke */
+
+  /* ---- Motion (guidelines p.11) ------------------------------------------
+     Things rise or settle; nothing bounces or spins.
+     Moves last 0.4–0.8s and ease out. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 0.2s;
+  --dur-1: 0.4s;
+  --dur-2: 0.6s;
+  --dur-3: 0.8s;
+  --rise: 1.5rem; /* default rise distance for reveals */
+
+  /* ---- Layers ------------------------------------------------------------ */
+  --z-base: 1;
+  --z-raised: 10;
+  --z-fab: 80;
+  --z-header: 100;
+  --z-overlay: 200;
+  --z-toast: 300;
+
+  --header-h: 4.5rem;
+}
+
+@media (min-width: 64em) {
+  :root {
+    --header-h: 5.5rem;
+  }
+}
+
+/* ---- Surfaces ---------------------------------------------------------------
+   Every section declares a surface. Components read these semantic tokens so
+   they adapt automatically to charcoal, ivory, white or saffron grounds. */
+
+.surface-ivory,
+:root {
+  --bg: var(--c-ivory);
+  --bg-raised: var(--c-white);
+  --fg: var(--c-charcoal);
+  --fg-muted: var(--c-ink-muted);
+  --line-color: rgb(23 25 31 / 0.14);
+  --line-strong: rgb(23 25 31 / 0.9);
+  --accent: var(--c-saffron); /* decorative on light grounds — never body text */
+  --accent-ink: var(--c-charcoal); /* text that sits on --accent */
+  --detail: var(--c-charcoal);
+  --focus: var(--c-charcoal);
+  --btn-bg: var(--c-charcoal);
+  --btn-fg: var(--c-ivory);
+}
+
+.surface-white {
+  --bg: var(--c-white);
+  --bg-raised: var(--c-ivory);
+  --fg: var(--c-charcoal);
+  --fg-muted: var(--c-ink-muted);
+  --line-color: rgb(23 25 31 / 0.12);
+  --line-strong: rgb(23 25 31 / 0.9);
+  --accent: var(--c-saffron);
+  --accent-ink: var(--c-charcoal);
+  --detail: var(--c-charcoal);
+  --focus: var(--c-charcoal);
+  --btn-bg: var(--c-charcoal);
+  --btn-fg: var(--c-ivory);
+}
+
+.surface-charcoal {
+  --bg: var(--c-charcoal);
+  --bg-raised: var(--c-charcoal-2);
+  --fg: var(--c-ivory);
+  --fg-muted: var(--c-grey);
+  --line-color: rgb(245 240 230 / 0.13);
+  --line-strong: rgb(245 240 230 / 0.85);
+  --accent: var(--c-saffron);
+  --accent-ink: var(--c-charcoal);
+  --detail: var(--c-gold);
+  --focus: var(--c-saffron);
+  --btn-bg: var(--c-saffron);
+  --btn-fg: var(--c-charcoal);
+}
+
+.surface-saffron {
+  --bg: var(--c-saffron);
+  --bg-raised: var(--c-saffron);
+  --fg: var(--c-charcoal);
+  --fg-muted: rgb(23 25 31 / 0.84);
+  --line-color: rgb(23 25 31 / 0.2);
+  --line-strong: var(--c-charcoal);
+  --accent: var(--c-charcoal);
+  --accent-ink: var(--c-ivory);
+  --detail: var(--c-charcoal); /* Muted Gold disappears on saffron — never use it here */
+  --focus: var(--c-charcoal);
+  --btn-bg: var(--c-charcoal);
+  --btn-fg: var(--c-ivory);
+}
+
+.surface-ivory,
+.surface-white,
+.surface-charcoal,
+.surface-saffron {
+  background-color: var(--bg);
+  color: var(--fg);
+}

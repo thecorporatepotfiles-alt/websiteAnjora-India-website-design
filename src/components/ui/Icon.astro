@@ -1,0 +1,55 @@
+---
+/**
+ * <Icon name="arrow-right" /> — inline SVG from the ANJORA icon set.
+ * Decorative by default (aria-hidden). Pass `label` when the icon carries
+ * meaning on its own (e.g. an icon-only link without visible text).
+ * Set `accent={false}` to draw the saffron detail in the current colour.
+ */
+import { icons, type IconName, type IconDef } from './icons';
+
+interface Props {
+  name: IconName;
+  size?: number | string;
+  label?: string;
+  accent?: boolean;
+  class?: string;
+}
+
+const { name, size, label, accent = true, class: className } = Astro.props;
+const icon: IconDef = icons[name];
+if (!icon) throw new Error(`Unknown icon: ${name}`);
+const sizeValue = typeof size === 'number' ? `${size / 16}rem` : size;
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  class:list={['icon', `icon--${name}`, { 'icon--filled': icon.filled, 'icon--no-accent': !accent }, className]}
+  style={sizeValue ? `--icon-size:${sizeValue}` : undefined}
+  fill={icon.filled ? 'currentColor' : 'none'}
+  stroke={icon.filled ? 'none' : 'currentColor'}
+  stroke-width={icon.filled ? undefined : 2}
+  stroke-linecap={icon.filled ? undefined : 'square'}
+  stroke-linejoin={icon.filled ? undefined : 'miter'}
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+  focusable="false"
+  set:html={icon.body}
+/>
+
+<style is:global>
+  .icon .a {
+    stroke: var(--icon-accent, var(--c-saffron));
+  }
+  .icon .af {
+    fill: var(--icon-accent, var(--c-saffron));
+    stroke: none;
+  }
+  .icon--no-accent .a {
+    stroke: currentColor;
+  }
+  .icon--no-accent .af {
+    fill: currentColor;
+  }
+</style>

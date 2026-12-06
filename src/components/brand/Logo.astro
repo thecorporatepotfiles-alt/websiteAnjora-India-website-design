@@ -1,0 +1,199 @@
+---
+/**
+ * <Logo /> — every approved ANJORA INDIA lockup, drawn inline from the logo
+ * pack geometry so it is crisp, themeable and costs no extra request.
+ *
+ * Variants (guidelines p.3):
+ *   primary     INDIA above the wordmark — the main logo (min. 170px wide)
+ *   wordmark    ANJORA alone — for widths under ~170px (min. 80px wide)
+ *   horizontal  symbol disc beside the wordmark — headers, signage
+ *   vertical    disc above INDIA above ANJORA — covers, posters, squares
+ *   badge       AN symbol on the saffron disc — avatars, favicons
+ *   symbol      AN symbol without the disc
+ *
+ * Tones (guidelines p.4, p.7):
+ *   colour      charcoal letters, saffron O — ivory/white grounds
+ *   reversed    ivory letters, saffron O — charcoal/dark grounds
+ *   on-saffron  charcoal letters, ivory O; symbol without its disc
+ *   black       one colour (triangle left out)
+ *   white       one colour (triangle left out) — dark photos, solid colour
+ *
+ * Never stretch, rotate, recolour, outline or add shadows/glows to the logo.
+ */
+import {
+  BRAND,
+  BADGE_AN_POINTS,
+  BADGE_CIRCLE,
+  BADGE_KNOCKOUT_PATH,
+  BADGE_TRIANGLE_POINTS,
+  BADGE_VIEWBOX,
+  INDIA_MARKUP,
+  INDIA_TRANSFORM,
+  SYMBOL_AN_POINTS,
+  SYMBOL_TRIANGLE_POINTS,
+  SYMBOL_VIEWBOX,
+  VIEWBOX,
+  WORDMARK_LETTERS,
+  WORDMARK_O,
+} from './geometry';
+
+type Variant = 'primary' | 'wordmark' | 'horizontal' | 'vertical' | 'badge' | 'symbol';
+type Tone = 'colour' | 'reversed' | 'on-saffron' | 'black' | 'white';
+
+interface Props {
+  variant?: Variant;
+  tone?: Tone;
+  /** Accessible name. Ignored when `decorative`. */
+  title?: string;
+  /** Hide from assistive tech (e.g. when a link already carries the name). */
+  decorative?: boolean;
+  /** Adds data-letter hooks on wordmark letters for motion (rise/settle). */
+  animatable?: boolean;
+  class?: string;
+  width?: number | string;
+  height?: number | string;
+}
+
+const {
+  variant = 'primary',
+  tone = 'colour',
+  title = 'ANJORA INDIA',
+  decorative = false,
+  animatable = false,
+  class: className,
+  width,
+  height,
+} = Astro.props;
+
+// On saffron the disc would disappear: use the symbol without its disc.
+const resolvedVariant: Variant = tone === 'on-saffron' && variant === 'badge' ? 'symbol' : variant;
+
+const oneColour = tone === 'black' || tone === 'white';
+const mono = tone === 'black' ? BRAND.black : BRAND.white;
+
+const letters =
+  tone === 'reversed' ? BRAND.ivory : oneColour ? mono : BRAND.charcoal; // colour & on-saffron
+const ring = tone === 'on-saffron' ? BRAND.ivory : oneColour ? mono : BRAND.saffron;
+
+// Free-standing symbol colours.
+const symbolLetters = tone === 'reversed' ? BRAND.ivory : oneColour ? mono : BRAND.charcoal;
+const symbolTriangle = oneColour
+  ? null
+  : tone === 'reversed'
+    ? BRAND.saffron // "On charcoal the free-standing symbol uses a saffron triangle."
+    : BRAND.purple;
+
+const viewBox =
+  resolvedVariant === 'badge'
+    ? BADGE_VIEWBOX
+    : resolvedVariant === 'symbol'
+      ? SYMBOL_VIEWBOX
+      : VIEWBOX[resolvedVariant];
+
+const hasIndia = resolvedVariant === 'primary' || resolvedVariant === 'horizontal' || resolvedVariant === 'vertical';
+const hasWordmark = resolvedVariant !== 'badge' && resolvedVariant !== 'symbol';
+
+// Badge placement inside lockups.
+const badgeTransform =
+  resolvedVariant === 'horizontal'
+    ? 'translate(0,-42)'
+    : resolvedVariant === 'vertical'
+      ? 'translate(205,0) scale(1.197183)'
+      : '';
+const wordmarkTransform =
+  resolvedVariant === 'horizontal' ? 'translate(186,0)' : resolvedVariant === 'vertical' ? 'translate(0,256)' : '';
+const indiaTransform = resolvedVariant === 'vertical' ? 'translate(234.1,214) scale(.17)' : INDIA_TRANSFORM;
+
+const showBadge = resolvedVariant === 'badge' || resolvedVariant === 'horizontal' || resolvedVariant === 'vertical';
+const titleId = `logo-${Math.random().toString(36).slice(2, 9)}`;
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox={viewBox}
+  class:list={['logo', `logo--${resolvedVariant}`, className]}
+  width={width}
+  height={height}
+  role={decorative ? undefined : 'img'}
+  aria-hidden={decorative ? 'true' : undefined}
+  aria-labelledby={decorative ? undefined : titleId}
+  focusable="false"
+  data-logo={resolvedVariant}
+>
+  {!decorative && <title id={titleId}>{title}</title>}
+
+  {
+    showBadge && (
+      <g transform={badgeTransform || undefined} data-logo-part="badge">
+        {oneColour ? (
+          <path fill={mono} fill-rule="evenodd" d={BADGE_KNOCKOUT_PATH} />
+        ) : (
+          <>
+            <circle cx={BADGE_CIRCLE.cx} cy={BADGE_CIRCLE.cy} r={BADGE_CIRCLE.r} fill={BRAND.saffron} data-logo-part="disc" />
+            <polygon fill={BRAND.charcoal} points={BADGE_AN_POINTS} data-logo-part="an" />
+            <polygon fill={BRAND.purple} points={BADGE_TRIANGLE_POINTS} data-logo-part="triangle" />
+          </>
+        )}
+      </g>
+    )
+  }
+
+  {
+    resolvedVariant === 'symbol' && (
+      <g data-logo-part="symbol">
+        <polygon fill={symbolLetters} points={SYMBOL_AN_POINTS} data-logo-part="an" />
+        {symbolTriangle && <polygon fill={symbolTriangle} points={SYMBOL_TRIANGLE_POINTS} data-logo-part="triangle" />}
+      </g>
+    )
+  }
+
+  {
+    hasWordmark && (
+      <g transform={wordmarkTransform || undefined} data-logo-part="wordmark">
+        {WORDMARK_LETTERS.slice(0, 3).map((l, i) => (
+          <g
+            transform={l.x ? `translate(${l.x},0)` : undefined}
+            fill={letters}
+            data-letter={animatable ? l.key : undefined}
+            style={animatable ? `--i:${i}` : undefined}
+            set:html={l.markup}
+          />
+        ))}
+        <g
+          transform={`translate(${WORDMARK_O.x},0)`}
+          fill={ring}
+          data-letter={animatable ? 'O' : undefined}
+          style={animatable ? '--i:3' : undefined}
+        >
+          <path d={WORDMARK_O.d} />
+        </g>
+        {WORDMARK_LETTERS.slice(3).map((l, i) => (
+          <g
+            transform={`translate(${l.x},0)`}
+            fill={letters}
+            data-letter={animatable ? l.key : undefined}
+            style={animatable ? `--i:${i + 4}` : undefined}
+            set:html={l.markup}
+          />
+        ))}
+        {hasIndia && resolvedVariant !== 'vertical' && (
+          <g transform={indiaTransform} fill={letters} data-letter={animatable ? 'INDIA' : undefined} set:html={INDIA_MARKUP} />
+        )}
+      </g>
+    )
+  }
+
+  {
+    resolvedVariant === 'vertical' && (
+      <g transform={indiaTransform} fill={letters} data-logo-part="india" set:html={INDIA_MARKUP} />
+    )
+  }
+</svg>
+
+<style>
+  .logo {
+    display: block;
+    block-size: auto;
+    overflow: visible;
+  }
+</style>
