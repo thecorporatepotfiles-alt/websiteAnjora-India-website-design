@@ -156,10 +156,15 @@ export default defineConfig({
     checkOrigin: true,
     // Behind a proxy/CDN, Astro only trusts X-Forwarded-Host / -Proto / -For
     // for these hosts. Needed for correct origin checks and per-visitor rate
-    // limiting. Add any other production hostname here.
+    // limiting. Add any other production hostname here. A preview host
+    // (Render sets RENDER_EXTERNAL_HOSTNAME; elsewhere set PREVIEW_HOSTNAME
+    // at build time) is trusted too, so forms work on the preview link.
     allowedDomains: [
       { hostname: 'anjoraindia.com', protocol: 'https' },
       { hostname: 'www.anjoraindia.com', protocol: 'https' },
+      ...[process.env.RENDER_EXTERNAL_HOSTNAME, process.env.PREVIEW_HOSTNAME]
+        .filter(Boolean)
+        .map((hostname) => ({ hostname, protocol: 'https' })),
     ],
   },
 

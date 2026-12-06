@@ -151,6 +151,23 @@ behind a load balancer, also rate-limit `/api/enquiry/` at the proxy or CDN.
 
 ## Deployment
 
+### Free preview link (Render)
+
+1. Open https://render.com/deploy?repo=https://github.com/thecorporatepotfiles-alt/websiteAnjora-India-website-design
+2. Sign in (GitHub sign-in is easiest) and click **Deploy Blueprint**.
+3. After the first build (a few minutes) the site is live at a link like
+   `https://anjora-india-xxxx.onrender.com`. Every push to the default branch
+   redeploys it.
+
+`render.yaml` holds the settings. The free plan sleeps after 15 minutes
+without visitors (the next visit takes about a minute). Preview copies send
+`X-Robots-Tag: noindex`, so only anjoraindia.com is ever indexed. Add the
+email settings (see below) under the service's **Environment** tab, and point
+anjoraindia.com at it under **Settings → Custom Domains** when ready (a paid
+plan avoids the sleep).
+
+### Any Node host
+
 The site needs a Node 22 host (a VPS, Render, Railway, Fly.io, a Docker host, etc.).
 
 ```bash

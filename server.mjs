@@ -47,6 +47,9 @@ const BASE_HEADERS = {
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()',
 };
 
+/** Only the real domain may be indexed; preview copies (e.g. *.onrender.com) never are. */
+const PRODUCTION_HOSTS = new Set(['anjoraindia.com', 'www.anjoraindia.com']);
+
 function isHttps(req) {
   const proto = String(req.headers['x-forwarded-proto'] ?? '').split(',')[0].trim();
   return proto === 'https' || Boolean(req.socket?.encrypted);
@@ -69,6 +72,8 @@ const server = http.createServer((req, res) => {
   for (const [key, value] of Object.entries(BASE_HEADERS)) res.setHeader(key, value);
   res.setHeader('Content-Security-Policy', secure ? `${CSP}; upgrade-insecure-requests` : CSP);
   if (secure) res.setHeader('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
+  const host = String(req.headers['x-forwarded-host'] ?? req.headers.host ?? '').split(',')[0].trim().split(':')[0].toLowerCase();
+  if (!PRODUCTION_HOSTS.has(host)) res.setHeader('X-Robots-Tag', 'noindex, nofollow');
 
   // The static file server sends `public, max-age=0` for everything; replace
   // that default (or a missing header) with our policy. A route that sets its

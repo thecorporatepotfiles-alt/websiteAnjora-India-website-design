@@ -1,0 +1,20 @@
+# One-click preview / hosting on Render (https://render.com).
+# Deploy: https://render.com/deploy?repo=https://github.com/thecorporatepotfiles-alt/websiteAnjora-India-website-design
+# The free plan sleeps after 15 minutes without visitors; the first visit
+# afterwards takes about a minute to wake it. Preview copies are never indexed
+# by search engines (server.mjs sends X-Robots-Tag: noindex off anjoraindia.com).
+# Form email (SMTP_* or RESEND_API_KEY): add in the Render dashboard under
+# Environment once the service exists, never in this file. See .env.example.
+services:
+  - type: web
+    name: anjora-india
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: HOST
+        value: 0.0.0.0
