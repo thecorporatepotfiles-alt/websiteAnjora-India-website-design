@@ -4,9 +4,11 @@ import Logo from '@/components/brand/Logo.astro';
 import Icon from '@/components/ui/Icon.astro';
 import { ctas, legalNav, primaryNav, site } from '@/config/site';
 import { mailtoUrl, telUrl, whatsappUrl } from '@/lib/contact';
+import { PUBLIC_GA_MEASUREMENT_ID, PUBLIC_META_PIXEL_ID } from 'astro:env/client';
 
 const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
 const year = new Date().getFullYear();
+const hasAnalytics = Boolean(PUBLIC_GA_MEASUREMENT_ID?.trim() || PUBLIC_META_PIXEL_ID?.trim());
 ---
 
 <footer class="site-footer surface-charcoal" aria-labelledby="footer-heading">
@@ -102,6 +104,15 @@ const year = new Date().getFullYear();
               <a href={l.href}>{l.label}</a>
             </li>
           ))
+        }
+        {
+          hasAnalytics && (
+            <li>
+              <button type="button" class="site-footer__consent" data-consent-open hidden>
+                Cookie settings
+              </button>
+            </li>
+          )
         }
         <li><a href="/sitemap-index.xml">Sitemap</a></li>
       </ul>
@@ -239,7 +250,8 @@ const year = new Date().getFullYear();
     color: var(--c-grey);
   }
 
-  .site-footer__legal a {
+  .site-footer__legal a,
+  .site-footer__consent {
     display: inline-flex;
     align-items: center;
     min-block-size: 2.75rem;
@@ -247,7 +259,20 @@ const year = new Date().getFullYear();
     color: var(--c-grey);
   }
 
-  .site-footer__legal a:hover {
+  .site-footer__consent {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .site-footer__consent[hidden] {
+    display: none;
+  }
+
+  .site-footer__legal a:hover,
+  .site-footer__consent:hover {
     color: var(--c-ivory);
   }
 

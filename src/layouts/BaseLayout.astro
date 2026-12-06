@@ -51,7 +51,6 @@ const structuredData = [organizationSchema(), ...pageLd];
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="sitemap" href="/sitemap-index.xml" />
 
-    <Analytics />
     <slot name="head" />
   </head>
   <body class:list={[`surface-${surface}`, bodyClass]}>
@@ -62,6 +61,7 @@ const structuredData = [organizationSchema(), ...pageLd];
     </main>
     <Footer />
     {!hideWhatsApp && <WhatsAppFab message={whatsappMessage} />}
+    <Analytics />
 
     <script>
       import { initReveal } from '@/scripts/reveal';

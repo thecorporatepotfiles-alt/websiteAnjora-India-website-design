@@ -1,7 +1,115 @@
 ---
 /**
- * Analytics placeholder — Google Analytics 4 and Meta Pixel load only when
- * their IDs are configured (and, once implemented, only after consent).
- * Implemented in full by the analytics/consent component.
+ * <Analytics /> — consent banner + loader for Google Analytics 4 and the
+ * Meta Pixel. Renders the banner only when at least one ID is configured
+ * (PUBLIC_GA_MEASUREMENT_ID, PUBLIC_META_PIXEL_ID). Nothing third-party loads
+ * until the visitor accepts. The script always ships (≈2 KB) so [data-track]
+ * links keep emitting `anjora:track` events for any future listener.
  */
+import { PUBLIC_GA_MEASUREMENT_ID, PUBLIC_META_PIXEL_ID } from 'astro:env/client';
+
+const ga = PUBLIC_GA_MEASUREMENT_ID?.trim() || '';
+const pixel = PUBLIC_META_PIXEL_ID?.trim() || '';
+const enabled = Boolean(ga || pixel);
 ---
+
+{
+  enabled && (
+    <section
+      class="consent surface-charcoal"
+      role="region"
+      aria-labelledby="consent-title"
+      data-analytics-config
+      data-ga={ga}
+      data-pixel={pixel}
+      hidden
+    >
+      <p id="consent-title" class="consent__title">
+        Your privacy, your call.
+      </p>
+      <p class="consent__text">
+        With your permission we use analytics{pixel ? ' and advertising' : ''} cookies to understand how visitors use
+        this site{pixel ? ' and to measure our campaigns' : ''}. They load only if you accept. See our{' '}
+        <a class="link" href="/privacy-policy/#cookies">
+          privacy policy
+        </a>
+        .
+      </p>
+      <div class="consent__actions">
+        <button type="button" class="btn btn--primary btn--sm" data-consent-accept>
+          Accept
+        </button>
+        <button type="button" class="btn btn--secondary btn--sm" data-consent-decline>
+          Decline
+        </button>
+      </div>
+    </section>
+  )
+}
+
+<script>
+  import { initAnalytics } from '@/scripts/analytics';
+  initAnalytics();
+</script>
+
+<style>
+  .consent {
+    position: fixed;
+    inset-inline: max(0.75rem, env(safe-area-inset-left)) max(0.75rem, env(safe-area-inset-right));
+    inset-block-end: max(0.75rem, env(safe-area-inset-bottom));
+    z-index: var(--z-toast);
+    display: grid;
+    gap: var(--space-3);
+    max-inline-size: 30rem;
+    padding: var(--space-5);
+    border: 1px solid var(--line-strong);
+    border-block-start: 3px solid var(--c-saffron);
+    box-shadow: 0 1.25rem 3rem -1rem rgb(23 25 31 / 0.55);
+    opacity: 0;
+    transform: translateY(1rem);
+    transition:
+      opacity var(--dur-2) var(--ease-out),
+      transform var(--dur-2) var(--ease-out);
+  }
+
+  .consent.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  .consent[hidden] {
+    display: none;
+  }
+
+  .consent__title {
+    font-family: var(--font-display);
+    font-size: var(--fs-h4);
+    font-weight: var(--fw-semibold);
+    color: var(--c-ivory);
+  }
+
+  .consent__text {
+    font-size: var(--fs-small);
+    color: var(--fg-muted);
+  }
+
+  .consent__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-block-start: var(--space-1);
+  }
+
+  .consent__actions .btn {
+    flex: 1 1 8rem;
+    justify-content: center;
+  }
+
+  @media (min-width: 48em) {
+    .consent {
+      inset-inline-end: auto;
+      inset-inline-start: max(1.5rem, env(safe-area-inset-left));
+      inset-block-end: max(1.5rem, env(safe-area-inset-bottom));
+    }
+  }
+</style>

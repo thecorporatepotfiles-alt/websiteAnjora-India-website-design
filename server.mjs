@@ -25,11 +25,11 @@ const HOST = process.env.HOST ?? '0.0.0.0';
    by optional integrations: GA4, Meta Pixel and Cloudflare Turnstile. */
 const CSP = [
   "default-src 'self'",
-  "script-src 'self' https://www.googletagmanager.com https://connect.facebook.net https://challenges.cloudflare.com",
+  "script-src 'self' https://*.googletagmanager.com https://connect.facebook.net https://challenges.cloudflare.com",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com https://www.facebook.com",
+  "img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com https://www.facebook.com",
   "font-src 'self'",
-  "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://www.facebook.com https://connect.facebook.net https://challenges.cloudflare.com",
+  "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://www.facebook.com https://connect.facebook.net https://challenges.cloudflare.com",
   'frame-src https://challenges.cloudflare.com https://www.facebook.com',
   "worker-src 'self' blob:",
   "manifest-src 'self'",
@@ -70,13 +70,17 @@ const server = http.createServer((req, res) => {
   res.setHeader('Content-Security-Policy', secure ? `${CSP}; upgrade-insecure-requests` : CSP);
   if (secure) res.setHeader('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
 
-  // Let the adapter set its own Cache-Control if it does; otherwise apply ours.
+  // The static file server sends `public, max-age=0` for everything; replace
+  // that default (or a missing header) with our policy. A route that sets its
+  // own Cache-Control (e.g. no-store on /thank-you/) keeps it.
   const writeHead = res.writeHead;
-  res.writeHead = function patchedWriteHead(...args) {
-    if (!res.hasHeader('Cache-Control')) {
-      res.setHeader('Cache-Control', res.statusCode >= 400 ? 'no-store' : cacheControlFor(pathname));
+  res.writeHead = function patchedWriteHead(statusCode, ...rest) {
+    const status = typeof statusCode === 'number' ? statusCode : res.statusCode;
+    const current = res.getHeader('Cache-Control');
+    if (!current || current === 'public, max-age=0') {
+      res.setHeader('Cache-Control', status >= 400 ? 'no-store' : cacheControlFor(pathname));
     }
-    return writeHead.apply(this, args);
+    return writeHead.call(this, statusCode, ...rest);
   };
 
   handler(req, res);

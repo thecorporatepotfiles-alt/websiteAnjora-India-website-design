@@ -1,0 +1,9 @@
+node_modules
+dist
+.astro
+.build-check
+preview
+.git
+.env
+.env.*
+!.env.example

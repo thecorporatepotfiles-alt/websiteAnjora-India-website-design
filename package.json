@@ -10,9 +10,12 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview",
+    "preview": "npm run build && npm start",
     "start": "node ./server.mjs",
     "check": "astro check",
+    "check:launch": "node ./scripts/check-launch.mjs",
+    "images": "node ./scripts/generate-brand-images.mjs",
+    "fonts:devanagari": "node ./scripts/subset-devanagari.mjs",
     "astro": "astro"
   },
   "dependencies": {
