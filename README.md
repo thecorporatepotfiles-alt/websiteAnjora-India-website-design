@@ -74,7 +74,8 @@ whatsappNumber: '918250377707', // country code + number, no "+"
 
 Every email, call and WhatsApp link, the footer and the structured data
 update from there. **Social profiles** are in the same file (`social`):
-confirm each URL is live before launch.
+currently Instagram and Facebook. Add a platform there once its profile is
+live; it appears in the footer, the contact page and the structured data.
 
 ### Edit a service
 
@@ -232,7 +233,6 @@ domain ever changes, and add the new host to `security.allowedDomains`.
 Run `npm run build && npm run check:launch` and work through its warnings, then:
 
 - [ ] Email delivery configured on the server; send a test enquiry from both forms
-- [ ] Social profile URLs in `src/config/site.ts` confirmed (or removed)
 - [ ] Privacy policy reviewed by the business (Grievance Officer name added)
 - [ ] GA4 / Meta Pixel IDs set (optional), Search Console verified, sitemap submitted
 - [ ] HTTPS, `www` → apex and `http` → `https` redirects in place

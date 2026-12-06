@@ -47,16 +47,14 @@ export const site = {
   },
 
   /**
-   * Social profiles. The brand handle is "anjoraindia" on every platform
-   * (Brand Guidelines p.12). TODO(launch): confirm each profile is live, and
-   * delete any platform you are not using — it disappears from the site.
+   * Social profiles: only confirmed, live accounts. Each one appears in the
+   * footer, on the contact page and in the structured data (sameAs). Add a
+   * platform here once its profile exists (icons for linkedin, youtube and x
+   * are ready in src/components/ui/icons.ts).
    */
   social: [
     { id: 'instagram', label: 'Instagram', handle: '@anjoraindia', url: 'https://www.instagram.com/anjoraindia/' },
     { id: 'facebook', label: 'Facebook', handle: 'anjoraindia', url: 'https://www.facebook.com/anjoraindia' },
-    { id: 'linkedin', label: 'LinkedIn', handle: 'anjoraindia', url: 'https://www.linkedin.com/company/anjoraindia/' },
-    { id: 'youtube', label: 'YouTube', handle: '@anjoraindia', url: 'https://www.youtube.com/@anjoraindia' },
-    { id: 'x', label: 'X', handle: '@anjoraindia', url: 'https://x.com/anjoraindia' },
   ],
 } as const;
 
