@@ -1,0 +1,390 @@
+---
+/**
+ * About · The name & the mark — the brand story told lightly
+ * (Brand Guidelines p.2–3): a coined name inspired by Anjaneya, the saffron O
+ * as the sun he leapt for, and a symbol that joins A and N under one level
+ * top with a single triangle rising inside it.
+ *
+ * The artwork is always the real <Logo /> (never retyped or redrawn). The
+ * construction guides are a separate overlay SVG in the symbol's own viewBox,
+ * so they line up exactly at every size; numbered sun-ring markers tie each
+ * guide to its note. Inspiration stays subtle: Indian in spirit,
+ * international in presentation.
+ */
+import Logo from '@/components/brand/Logo.astro';
+import { SYMBOL_VIEWBOX } from '@/components/brand/geometry';
+
+/** Symbol viewBox origin and size, for placing HTML markers in %. */
+const [vx, vy, vw, vh] = SYMBOL_VIEWBOX.split(' ').map(Number) as [number, number, number, number];
+const at = (x: number, y: number) => `left:${(((x - vx) / vw) * 100).toFixed(2)}%;top:${(((y - vy) / vh) * 100).toFixed(2)}%`;
+
+const notes = [
+  {
+    title: 'One level top',
+    text: 'The A and the N are joined under a single straight top: the same level line our headings sit on.',
+    marker: at(172, -2.5),
+  },
+  {
+    title: 'A shared upright',
+    text: 'The right leg of the A is the first stroke of the N. Two letters, built as one structure.',
+    marker: at(73, 125),
+  },
+  {
+    title: 'A rising triangle',
+    text: 'One triangle rises inside the A: a quiet sign of upward momentum, and the only place our purple appears.',
+    marker: at(14, 125),
+  },
+];
+---
+
+<section class="section surface-white am" aria-labelledby="mark-title">
+  <div class="container">
+    <header class="am__head">
+      <p class="eyebrow eyebrow--ring" data-reveal="fade">The name &amp; the mark</p>
+      <h2 id="mark-title" class="t-h2 t-upper am__title" data-reveal>Every line has a reason.</h2>
+      <p class="t-lead am__lead" data-reveal style="--reveal-delay:100">
+        Our identity is restrained on purpose: a few simple, deliberate forms. Indian in spirit, international in
+        presentation.
+      </p>
+    </header>
+
+    <!-- The name ------------------------------------------------------- -->
+    <div class="am__row am__row--name">
+      <div class="am__copy" data-reveal>
+        <div class="am__label">
+          <p class="tagline am__kicker">The name</p>
+          <h3 class="t-h3">A coined name with a story.</h3>
+        </div>
+        <p class="am__text">
+          ANJORA is a coined name, inspired by Anjaneya. The saffron O is the sun young Anjaneya leapt for: a
+          reminder to aim high, and to bring energy and courage to every brief.
+        </p>
+      </div>
+
+      <figure class="am-name" data-reveal="fade" style="--reveal-delay:120">
+        <Logo variant="wordmark" tone="colour" title="The ANJORA wordmark" class="am-name__logo" />
+        <span class="am-name__pointer" aria-hidden="true"></span>
+        <figcaption class="am-name__caption">
+          <span class="tagline">The saffron O</span>
+          <span class="am-name__caption-text">The sun young Anjaneya leapt for.</span>
+        </figcaption>
+      </figure>
+    </div>
+
+    <hr class="level-line am__divider" data-reveal="line" />
+
+    <!-- The symbol ----------------------------------------------------- -->
+    <div class="am__row am__row--symbol">
+      <figure class="am-symbol" aria-labelledby="symbol-caption">
+        <div class="am-symbol__stage" data-reveal="fade">
+          <Logo variant="symbol" tone="colour" decorative class="am-symbol__logo" />
+          <svg class="am-symbol__guides" viewBox={SYMBOL_VIEWBOX} aria-hidden="true" focusable="false">
+            <!-- 1 · the level top -->
+            <line class="am-guide am-guide--level" x1="-8" y1="-2.5" x2="164" y2="-2.5" />
+            <!-- 2 · the shared upright -->
+            <path class="am-guide" d="M64 105V109H82V105M73 109V117" />
+            <!-- 3 · the rising triangle -->
+            <path class="am-guide" d="M45 92L19 118.5" />
+            <circle class="am-guide__dot" cx="45" cy="92" r="1.9" />
+          </svg>
+          {
+            notes.map((note, i) => (
+              <span class="am-marker" style={note.marker} aria-hidden="true">
+                {i + 1}
+              </span>
+            ))
+          }
+        </div>
+        <figcaption id="symbol-caption" class="sr-only">
+          The ANJORA symbol: the letters A and N joined under one level top, sharing one upright, with a single
+          triangle rising inside the A.
+        </figcaption>
+      </figure>
+
+      <div class="am__copy">
+        <div class="am__label" data-reveal>
+          <p class="tagline am__kicker">The symbol</p>
+          <h3 class="t-h3">A and N, under one level top.</h3>
+        </div>
+        <ol role="list" class="am-notes" data-reveal-stagger="90">
+          {
+            notes.map((note, i) => (
+              <li class="am-note" data-reveal>
+                <span class="am-note__num" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <div class="am-note__copy">
+                  <h4 class="am-note__title">{note.title}</h4>
+                  <p class="am-note__text">{note.text}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+        <div class="am-badge" data-reveal>
+          <Logo variant="badge" tone="colour" decorative class="am-badge__logo" />
+          <p class="am-badge__text">
+            Set on the saffron disc, the symbol becomes our badge: the mark you will see on our profiles and
+            wherever space is small.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .am__head {
+    display: grid;
+    gap: var(--space-4);
+    max-inline-size: 48rem;
+  }
+
+  .am__title {
+    max-inline-size: 14ch;
+  }
+
+  .am__lead {
+    max-inline-size: 38rem;
+  }
+
+  .am__row {
+    display: grid;
+    gap: clamp(2.5rem, 1.5rem + 4vw, 4rem);
+    align-items: center;
+  }
+
+  .am__row--name {
+    margin-block-start: clamp(3rem, 2rem + 4vw, 5.5rem);
+  }
+
+  .am__copy {
+    display: grid;
+    align-content: start;
+    gap: var(--space-4);
+    max-inline-size: 34rem;
+  }
+
+  .am__kicker {
+    color: var(--fg-muted);
+    font-size: 0.6875rem;
+  }
+
+  .am__label {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .am__text {
+    color: var(--fg-muted);
+  }
+
+  .am__divider {
+    margin-block: clamp(3.5rem, 2.5rem + 4vw, 6rem);
+    color: var(--fg);
+  }
+
+  /* ---- The wordmark, with a rising-triangle pointer under the O --------- */
+  .am-name {
+    --o-centre: 57.74%;
+    display: grid;
+    inline-size: min(100%, 34rem);
+  }
+
+  .am-name__logo {
+    inline-size: 100%;
+  }
+
+  /* The O sits at x 286–388 of the wordmark's 601-unit viewBox (from −10),
+     so its centre is at 57.74% of the width. The pointer is the symbol's
+     triangle (a right triangle at the brand slope) with its apex under it. */
+  .am-name__pointer {
+    inline-size: 0.9rem;
+    block-size: 1.44rem;
+    margin-block-start: var(--space-4);
+    margin-inline-start: calc(var(--o-centre) - 0.9rem);
+    background: var(--c-purple);
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+  }
+
+  .am-name__caption {
+    display: grid;
+    gap: var(--space-1);
+    margin-block-start: var(--space-3);
+    margin-inline-start: calc(var(--o-centre) - 0.9rem);
+  }
+
+  .am-name__caption .tagline {
+    font-size: 0.6875rem;
+  }
+
+  .am-name__caption-text {
+    color: var(--fg-muted);
+    font-size: var(--fs-small);
+  }
+
+  /* ---- The symbol with construction guides ----------------------------- */
+  .am-symbol {
+    /* Room for the markers that sit outside the symbol's box. */
+    padding-inline-end: 2.5rem;
+    padding-block: 1rem 3.5rem;
+  }
+
+  .am-symbol__stage {
+    position: relative;
+    inline-size: min(100%, 32rem);
+    aspect-ratio: 166 / 120;
+  }
+
+  .am-symbol__logo,
+  .am-symbol__guides {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .am-symbol__guides {
+    overflow: visible;
+  }
+
+  .am-guide {
+    fill: none;
+    stroke: var(--fg);
+    stroke-width: 1.5px;
+    stroke-linecap: square;
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* The level guide draws left to right once the stage is revealed. */
+  .am-guide--level {
+    stroke: var(--c-saffron);
+    stroke-width: var(--line);
+    transform-box: fill-box;
+    transform-origin: left center;
+    transition: transform var(--dur-3) var(--ease-out) 0.3s;
+  }
+
+  :global(html[data-motion='ready']) .am-symbol__stage:not(:global(.is-revealed)) .am-guide--level {
+    transform: scaleX(0);
+  }
+
+  .am-guide__dot {
+    fill: var(--bg);
+    stroke: var(--fg);
+    stroke-width: 1.5px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* A number framed by the sun ring. */
+  .am-marker,
+  .am-note__num {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 1.875rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 0.22rem solid var(--c-saffron);
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-display);
+    font-size: 0.8125rem;
+    font-weight: var(--fw-bold);
+    line-height: 1;
+  }
+
+  .am-marker {
+    position: absolute;
+    translate: -50% -50%;
+  }
+
+  .am-notes {
+    display: grid;
+    margin-block-start: var(--space-2);
+    border-block-start: var(--line) solid var(--line-strong);
+  }
+
+  .am-note {
+    display: grid;
+    grid-template-columns: 1.875rem minmax(0, 1fr);
+    gap: var(--space-4);
+    padding-block: var(--space-4);
+    border-block-end: 1px solid var(--line-color);
+  }
+
+  .am-note__copy {
+    display: grid;
+    gap: var(--space-1);
+    padding-block-start: 0.15rem;
+  }
+
+  .am-note__title {
+    font-size: var(--fs-h4);
+    font-weight: var(--fw-semibold);
+    line-height: 1.3;
+  }
+
+  .am-note__text {
+    color: var(--fg-muted);
+    font-size: var(--fs-small);
+  }
+
+  .am-badge {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-4);
+    margin-block-start: var(--space-3);
+  }
+
+  .am-badge__logo {
+    inline-size: 3.5rem;
+  }
+
+  .am-badge__text {
+    color: var(--fg-muted);
+    font-size: var(--fs-small);
+  }
+
+  @media (min-width: 64em) {
+    .am__head {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      grid-template-areas:
+        'eyebrow eyebrow'
+        'title lead';
+      align-items: end;
+      column-gap: clamp(3rem, 6vw, 7rem);
+      max-inline-size: none;
+    }
+
+    .am__head .eyebrow {
+      grid-area: eyebrow;
+    }
+
+    .am__title {
+      grid-area: title;
+    }
+
+    .am__lead {
+      grid-area: lead;
+    }
+
+    .am__row {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: clamp(3rem, 6vw, 7rem);
+    }
+
+    .am__row--name .am-name {
+      justify-self: end;
+    }
+
+    .am__row--symbol {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: start;
+    }
+
+    .am-symbol {
+      padding-block-start: 2.5rem;
+    }
+  }
+</style>

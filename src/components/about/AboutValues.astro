@@ -1,0 +1,147 @@
+---
+/**
+ * About · Our values — a compact grid of the six-value philosophy
+ * (Brand Guidelines p.2, brandValues). Each card pairs a large letter with
+ * its value; the text column always sits between letters, so the six
+ * letters never line up side by side as a word (or as a stand-in for the
+ * wordmark). The full story lives in the home page philosophy section.
+ */
+import Icon from '@/components/ui/Icon.astro';
+import { brandValues } from '@/data/brand-story';
+---
+
+<section class="section surface-white aval" aria-labelledby="values-title">
+  <div class="container">
+    <header class="aval__head">
+      <div class="aval__title-wrap">
+        <p class="eyebrow eyebrow--ring" data-reveal="fade">Our values</p>
+        <h2 id="values-title" class="t-h2 t-upper aval__title" data-reveal>Six values behind the work.</h2>
+      </div>
+      <div class="aval__aside">
+        <p class="t-lead aval__lead" data-reveal style="--reveal-delay:100">
+          One for each letter of our name. They shape how we think, how we work and how we treat the brands we
+          partner with.
+        </p>
+        <a class="link aval__more" href="/#philosophy" data-reveal style="--reveal-delay:160">
+          Read our philosophy
+          <Icon name="arrow-right" size={18} />
+        </a>
+      </div>
+    </header>
+
+    <ol role="list" class="aval__grid" data-reveal-stagger="70">
+      {
+        brandValues.map((v) => (
+          <li class="aval-card" data-reveal>
+            <span class="aval-card__letter" aria-hidden="true">
+              {v.letter}
+            </span>
+            <div class="aval-card__copy">
+              <h3 class="aval-card__name">
+                <span class="sr-only">{v.letter}: </span>
+                {v.name}
+              </h3>
+              <p class="aval-card__deva">
+                <span class="deva" lang="hi">
+                  {v.devanagari}
+                </span>
+              </p>
+              <p class="aval-card__meaning">{v.meaning}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .aval__head {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .aval__title-wrap {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .aval__title {
+    max-inline-size: 14ch;
+  }
+
+  .aval__aside {
+    display: grid;
+    gap: var(--space-4);
+    max-inline-size: 34rem;
+  }
+
+  .aval__more {
+    justify-self: start;
+    min-block-size: 2.75rem;
+  }
+
+  .aval__grid {
+    display: grid;
+    gap: 0 var(--grid-gap);
+    margin-block-start: clamp(3rem, 2rem + 4vw, 5rem);
+  }
+
+  .aval-card {
+    display: grid;
+    grid-template-columns: clamp(3.5rem, 3rem + 2vw, 4.75rem) minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: start;
+    padding-block: var(--space-5) var(--space-6);
+    border-block-start: var(--line) solid var(--line-strong);
+  }
+
+  .aval-card__letter {
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 2.4rem + 2.4vw, 4.5rem);
+    font-weight: var(--fw-bold);
+    line-height: 0.82;
+    letter-spacing: var(--ls-display);
+    color: var(--fg);
+  }
+
+  .aval-card__copy {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .aval-card__name {
+    font-size: var(--fs-h4);
+    font-weight: var(--fw-semibold);
+    line-height: 1.25;
+  }
+
+  .aval-card__deva {
+    color: var(--fg-muted);
+    font-size: var(--fs-small);
+  }
+
+  .aval-card__meaning {
+    margin-block-start: var(--space-1);
+    color: var(--fg-muted);
+    font-size: var(--fs-small);
+  }
+
+  @media (min-width: 40em) {
+    .aval__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64em) {
+    .aval__head {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: end;
+      column-gap: clamp(3rem, 6vw, 7rem);
+    }
+
+    .aval__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

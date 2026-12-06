@@ -124,16 +124,17 @@ const hasWork = featured.length > 0;
   .pf-teaser__kinds {
     position: relative;
     margin-block-start: clamp(3rem, 2rem + 4vw, 5.5rem);
-    padding-inline-end: 3.5rem;
   }
 
   .pf-teaser__line {
+    inline-size: calc(100% - 3.5rem);
     color: var(--fg);
   }
 
+  /* One kind per row on small phones, two from 30em, then a single row with
+     a soft-grey dot between kinds (never saffron text on ivory). */
   .pf-teaser__list {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-3) var(--space-4);
     padding-block-start: var(--space-5);
     color: var(--fg-muted);
@@ -142,6 +143,14 @@ const hasWork = featured.length > 0;
   .pf-teaser__list li {
     display: inline-flex;
     align-items: center;
+    white-space: nowrap;
+  }
+
+  @media (min-width: 30em) {
+    .pf-teaser__list {
+      grid-template-columns: repeat(2, max-content);
+      column-gap: var(--space-7);
+    }
   }
 
   @media (min-width: 48em) {
@@ -151,7 +160,6 @@ const hasWork = featured.length > 0;
       gap: var(--space-3) 0;
     }
 
-    /* A soft-grey dot between kinds (never saffron text on ivory). */
     .pf-teaser__list li:not(:last-child)::after {
       content: '';
       inline-size: 0.3125rem;

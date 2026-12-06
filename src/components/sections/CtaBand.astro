@@ -67,6 +67,9 @@ const {
 
   .cta-band__title {
     max-inline-size: 14ch;
+    /* Long single words (e.g. a service name) must still fit at 320px. */
+    font-size: min(var(--fs-display), 10.5vw);
+    overflow-wrap: break-word;
   }
 
   .cta-band__text {

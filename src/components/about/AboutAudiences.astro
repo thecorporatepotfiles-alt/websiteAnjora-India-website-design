@@ -1,0 +1,175 @@
+---
+/**
+ * About · Who we work with — the five audiences named in the Brand
+ * Guidelines (p.9, site.audiences), each with what we help them do.
+ * A charcoal band: large Sora names on fine muted-gold rules.
+ * The helper lines describe our services, not claims about past clients.
+ */
+import { site } from '@/config/site';
+import { pad2 } from '@/components/services/service-utils';
+
+/** What we help each audience do, keyed by the label in site.audiences. */
+const help: Record<string, string> = {
+  Startups: 'A brand that looks established from day one, and a clear plan to reach your first customers.',
+  'Established brands': 'Sharper consistency, fresh creative energy and campaigns that keep you ahead of the market.',
+  'Hospitality businesses': 'Content and campaigns that make people want to visit, stay and come back.',
+  'Event companies': 'Event identities, promotion and on-site creative that people notice and remember.',
+  'Corporate organisations': 'Clear, consistent communication across every team, channel and audience.',
+};
+
+const audiences = site.audiences.map((name) => ({ name, text: help[name] ?? '' }));
+---
+
+<section class="section surface-charcoal aaud" aria-labelledby="audiences-title">
+  <div class="aaud__decor" aria-hidden="true">
+    <span class="aaud__ring"></span>
+  </div>
+
+  <div class="container aaud__grid">
+    <header class="aaud__head">
+      <p class="eyebrow eyebrow--ring" data-reveal="fade">Who we work with</p>
+      <h2 id="audiences-title" class="t-h2 t-upper aaud__title" data-reveal>
+        Brands at <span class="accent">every stage.</span>
+      </h2>
+      <p class="t-lead aaud__lead" data-reveal style="--reveal-delay:100">
+        From a first launch to a long-established name, we partner with businesses that care about how they show up
+        and are ready to grow.
+      </p>
+    </header>
+
+    <ol role="list" class="aaud__list" data-reveal-stagger="80">
+      {
+        audiences.map((a, i) => (
+          <li class="aaud-item" data-reveal>
+            <span class="aaud-item__num" aria-hidden="true">
+              {pad2(i + 1)}
+            </span>
+            <div class="aaud-item__copy">
+              <h3 class="aaud-item__name">{a.name}</h3>
+              {a.text && <p class="aaud-item__text">{a.text}</p>}
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .aaud {
+    isolation: isolate;
+    overflow: clip;
+  }
+
+  .aaud__decor {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  /* The sun ring, rising from the bottom edge: in the bottom-right corner on
+     small screens (clear of the list), behind the heading from 64em. */
+  .aaud__ring {
+    position: absolute;
+    inset-block-end: -5.5rem;
+    inset-inline-end: -2.5rem;
+    inline-size: 9rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 1.6rem solid var(--c-saffron);
+    opacity: 0.9;
+  }
+
+  @media (min-width: 64em) {
+    .aaud__ring {
+      inset-block-end: clamp(-9rem, -4rem - 6vw, -5rem);
+      inset-inline: clamp(-6rem, -2rem - 4vw, -3rem) auto;
+      inline-size: clamp(12rem, 8rem + 14vw, 24rem);
+      border-width: clamp(2.2rem, 1.5rem + 2.6vw, 4.4rem);
+    }
+  }
+
+  .aaud__grid {
+    position: relative;
+    display: grid;
+    gap: clamp(3rem, 2rem + 4vw, 5rem);
+  }
+
+  .aaud__head {
+    display: grid;
+    align-content: start;
+    gap: var(--space-4);
+  }
+
+  .aaud__title {
+    max-inline-size: 12ch;
+  }
+
+  .aaud__lead {
+    max-inline-size: 30rem;
+  }
+
+  .aaud__list {
+    display: grid;
+    border-block-start: var(--line) solid var(--line-strong);
+  }
+
+  .aaud-item {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: var(--space-4);
+    padding-block: var(--space-5);
+    border-block-end: 1px solid rgb(196 154 85 / 0.4);
+  }
+
+  .aaud-item__num {
+    padding-block-start: 0.55em;
+    font-size: var(--fs-caption);
+    font-weight: var(--fw-semibold);
+    color: var(--c-gold);
+  }
+
+  .aaud-item__copy {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .aaud-item__name {
+    font-size: clamp(1.5rem, 1.15rem + 1.3vw, 2.25rem);
+    font-weight: var(--fw-semibold);
+    line-height: 1.12;
+    letter-spacing: var(--ls-display);
+  }
+
+  .aaud-item__text {
+    max-inline-size: 34rem;
+    color: var(--fg-muted);
+    font-size: var(--fs-small);
+  }
+
+  @media (min-width: 64em) {
+    .aaud__grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: clamp(3rem, 6vw, 7rem);
+    }
+
+    .aaud__head {
+      position: sticky;
+      inset-block-start: calc(var(--header-h) + 2rem);
+      align-self: start;
+    }
+
+    .aaud-item {
+      grid-template-columns: 2.5rem minmax(0, 1.3fr) minmax(0, 0.85fr);
+      align-items: baseline;
+      column-gap: clamp(1.5rem, 3vw, 3rem);
+    }
+
+    .aaud-item__copy {
+      grid-column: 2 / -1;
+      grid-template-columns: subgrid;
+      align-items: baseline;
+    }
+  }
+</style>

@@ -1,8 +1,64 @@
 ---
-/** STUB — to be implemented. */
+/**
+ * /about/ — who we are.
+ * Hero · vision · the name & the mark · capabilities · who we work with ·
+ * values · how we work · call to action.
+ * Honest by design: no invented clients, years, team size, results or places.
+ */
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PageHero from '@/components/sections/PageHero.astro';
+import CtaBand from '@/components/sections/CtaBand.astro';
+import Icon from '@/components/ui/Icon.astro';
+import AboutVision from '@/components/about/AboutVision.astro';
+import AboutMark from '@/components/about/AboutMark.astro';
+import AboutCapabilities from '@/components/about/AboutCapabilities.astro';
+import AboutAudiences from '@/components/about/AboutAudiences.astro';
+import AboutValues from '@/components/about/AboutValues.astro';
+import AboutProcess from '@/components/about/AboutProcess.astro';
+import { ctas, site } from '@/config/site';
+import { breadcrumbSchema, webPageSchema } from '@/lib/seo/schema';
+
+const path = '/about/';
+const description = `${site.name} is a marketing, advertising, branding and creative company. We build brands that matter through strategy, creativity and consistency.`;
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'About', path },
+];
 ---
-<BaseLayout title="About">
-  <PageHero eyebrow="About ANJORA" title="About" crumbs={[{ name: 'Home', path: '/' }, { name: 'About', path: Astro.url.pathname }]} />
+
+<BaseLayout
+  title="About"
+  description={description}
+  jsonLd={[webPageSchema({ name: `About | ${site.name}`, description, path, type: 'AboutPage' }), breadcrumbSchema(crumbs)]}
+>
+  <PageHero
+    eyebrow="About"
+    title="We are ANJORA INDIA."
+    upper
+    size="display"
+    lead="A marketing, advertising, branding and creative company. We help businesses build visibility, connect with the right audiences and grow with confidence."
+    crumbs={crumbs}
+  >
+    <a class="btn btn--primary" href={ctas.startProject.href} data-track="cta_click" data-track-label="about_hero_start">
+      {ctas.startProject.label}
+      <Icon name="arrow-right" size={20} />
+    </a>
+    <a class="btn btn--secondary" href="/services/">
+      Our services
+      <Icon name="arrow-up-right" size={20} />
+    </a>
+  </PageHero>
+
+  <AboutVision />
+  <AboutMark />
+  <AboutCapabilities />
+  <AboutAudiences />
+  <AboutValues />
+  <AboutProcess />
+
+  <CtaBand
+    id="about-cta"
+    title="Let's build your brand."
+    text="Tell us where your brand is today and where you want it to go. We will listen first, then show you how we would get it there."
+  />
 </BaseLayout>

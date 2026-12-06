@@ -1,0 +1,195 @@
+---
+/**
+ * About · Capabilities — every service, grouped by discipline, straight from
+ * the services collection (so adding a service file updates this list).
+ * Three columns on one level line from 64em; stacked below.
+ */
+import { getCollection } from 'astro:content';
+import Icon from '@/components/ui/Icon.astro';
+import {
+  categoryIntros,
+  categoryKeys,
+  numberWord,
+  pad2,
+  serviceHref,
+  sortServices,
+} from '@/components/services/service-utils';
+import { serviceCategories } from '@/data/services-meta';
+
+const services = sortServices(await getCollection('services'));
+const groups = categoryKeys
+  .map((key) => ({
+    key,
+    label: serviceCategories[key].label,
+    intro: categoryIntros[key],
+    items: services.filter((s) => s.data.category === key),
+  }))
+  .filter((group) => group.items.length > 0);
+---
+
+<section class="section surface-ivory acap" aria-labelledby="capabilities-title">
+  <div class="container">
+    <header class="acap__head">
+      <div class="acap__title-wrap">
+        <p class="eyebrow eyebrow--ring" data-reveal="fade">What we do</p>
+        <h2 id="capabilities-title" class="t-h2 t-upper acap__title" data-reveal>
+          Three disciplines. <span class="accent">One team.</span>
+        </h2>
+      </div>
+      <div class="acap__aside">
+        <p class="t-lead acap__lead" data-reveal style="--reveal-delay:100">
+          {numberWord(services.length)} services, planned together so your social media, advertising, content, design
+          and brand all pull in the same direction.
+        </p>
+        <a class="link acap__all" href="/services/" data-reveal style="--reveal-delay:160">
+          Explore all services
+          <Icon name="arrow-right" size={18} />
+        </a>
+      </div>
+    </header>
+
+    <div class="acap__groups" data-reveal-stagger="100">
+      {
+        groups.map((group, i) => (
+          <section class="acap-group" aria-labelledby={`cap-${group.key}`} data-reveal>
+            <span class="acap-group__num" aria-hidden="true">
+              {pad2(i + 1)}
+            </span>
+            <h3 id={`cap-${group.key}`} class="t-h3 acap-group__title">
+              {group.label}
+            </h3>
+            <p class="acap-group__intro">{group.intro}</p>
+            <ul role="list" class="acap-group__list">
+              {group.items.map((service) => (
+                <li>
+                  <a class="acap-group__link" href={serviceHref(service.id)}>
+                    <span>{service.data.shortTitle}</span>
+                    <Icon name="arrow-up-right" size={18} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <a class="link acap-group__more" href={`/services/?category=${group.key}`}>
+              {`All ${group.label} services`}
+              <Icon name="arrow-right" size={18} />
+            </a>
+          </section>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .acap__head {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .acap__title-wrap {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .acap__title {
+    max-inline-size: 15ch;
+  }
+
+  .acap__aside {
+    display: grid;
+    gap: var(--space-4);
+    max-inline-size: 36rem;
+  }
+
+  .acap__all,
+  .acap-group__more {
+    justify-self: start;
+    min-block-size: 2.75rem;
+  }
+
+  .acap__groups {
+    display: grid;
+    gap: clamp(3rem, 2rem + 3vw, 4rem) var(--grid-gap);
+    margin-block-start: clamp(3rem, 2rem + 4vw, 5.5rem);
+  }
+
+  .acap-group {
+    display: grid;
+    grid-template-rows: auto auto auto 1fr auto;
+    align-content: start;
+    gap: var(--space-3);
+    padding-block-start: var(--space-5);
+    border-block-start: var(--line) solid var(--line-strong);
+  }
+
+  .acap-group__num {
+    font-family: var(--font-display);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+    color: var(--fg-muted);
+  }
+
+  .acap-group__intro {
+    max-inline-size: 30rem;
+    color: var(--fg-muted);
+    font-size: var(--fs-small);
+  }
+
+  .acap-group__list {
+    display: grid;
+    align-content: start;
+    margin-block-start: var(--space-2);
+  }
+
+  .acap-group__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-block-size: 3.25rem;
+    padding-block: var(--space-2);
+    border-block-end: 1px solid var(--line-color);
+    font-weight: var(--fw-semibold);
+    text-decoration: none;
+    background-image: linear-gradient(var(--c-saffron), var(--c-saffron));
+    background-repeat: no-repeat;
+    background-size: 0% var(--line);
+    background-position: 0 100%;
+    transition: background-size var(--dur-2) var(--ease-out);
+  }
+
+  .acap-group__link :global(.icon) {
+    color: var(--fg-muted);
+    transition:
+      transform var(--dur-1) var(--ease-out),
+      color var(--dur-1) var(--ease-out);
+  }
+
+  .acap-group__link:hover,
+  .acap-group__link:focus-visible {
+    background-size: 100% var(--line);
+  }
+
+  .acap-group__link:hover :global(.icon),
+  .acap-group__link:focus-visible :global(.icon) {
+    color: var(--fg);
+    transform: translate(0.15rem, -0.15rem);
+  }
+
+  .acap-group__more {
+    margin-block-start: var(--space-3);
+    font-size: var(--fs-small);
+  }
+
+  @media (min-width: 64em) {
+    .acap__head {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: end;
+      column-gap: clamp(3rem, 6vw, 7rem);
+    }
+
+    .acap__groups {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

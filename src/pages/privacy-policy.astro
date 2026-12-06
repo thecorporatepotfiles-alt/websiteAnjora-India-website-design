@@ -1,8 +1,739 @@
 ---
-/** STUB — to be implemented. */
+/**
+ * /privacy-policy/ — privacy policy written for an Indian business under the
+ * Digital Personal Data Protection Act, 2023 (DPDP Act).
+ * Readable prose with a sticky table of contents on desktop and a
+ * collapsible one on smaller screens; the current section is highlighted.
+ *
+ * Keep the copy accurate to what the site actually does (see
+ * src/lib/forms, src/pages/api/enquiry.ts and src/components/analytics).
+ * Update `updated` whenever the policy changes.
+ */
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PageHero from '@/components/sections/PageHero.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { site } from '@/config/site';
+import { mailtoUrl } from '@/lib/contact';
+import { breadcrumbSchema, webPageSchema } from '@/lib/seo/schema';
+
+const path = '/privacy-policy/';
+const description = `How ${site.name} collects, uses and protects your personal data, and your rights under India's Digital Personal Data Protection Act, 2023.`;
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Privacy Policy', path },
+];
+
+const updated = { iso: '2026-12-06', label: '6 December 2026' };
+const email = site.contact.email;
+
+const toc = [
+  { id: 'who-we-are', title: 'Who we are' },
+  { id: 'scope', title: 'What this policy covers' },
+  { id: 'data-we-collect', title: 'The personal data we collect' },
+  { id: 'how-we-use', title: 'How we use your personal data' },
+  { id: 'consent', title: 'Consent and legal basis' },
+  { id: 'cookies', title: 'Cookies and analytics' },
+  { id: 'sharing', title: 'Who we share it with' },
+  { id: 'retention', title: 'How long we keep it' },
+  { id: 'security', title: 'How we protect it' },
+  { id: 'your-rights', title: 'Your rights' },
+  { id: 'grievances', title: 'Grievance redressal' },
+  { id: 'children', title: "Children's personal data" },
+  { id: 'changes', title: 'Changes to this policy' },
+  { id: 'contact', title: 'Contact us' },
+];
+const n = (id: string) => String(toc.findIndex((t) => t.id === id) + 1).padStart(2, '0');
 ---
-<BaseLayout title="Privacy Policy">
-  <PageHero eyebrow="Legal" title="Privacy Policy" crumbs={[{ name: 'Home', path: '/' }, { name: 'Privacy Policy', path: Astro.url.pathname }]} />
+
+<BaseLayout
+  title="Privacy Policy"
+  description={description}
+  jsonLd={[webPageSchema({ name: `Privacy Policy | ${site.name}`, description, path }), breadcrumbSchema(crumbs)]}
+>
+  <PageHero
+    eyebrow="Legal"
+    title="Privacy Policy"
+    upper
+    lead="How we collect, use and protect your personal data, and the rights you have under India's Digital Personal Data Protection Act, 2023."
+    crumbs={crumbs}
+  >
+    <p class="pp-updated">
+      <Icon name="clock" size={18} />
+      Last updated: <time datetime={updated.iso}>{updated.label}</time>
+    </p>
+  </PageHero>
+
+  <div class="pp surface-white">
+    <!-- Before launch: this policy should be reviewed by qualified legal counsel against the DPDP Act, 2023, the Digital Personal Data Protection Rules and the services actually in use (hosting, email, analytics, Meta Pixel). -->
+    <div class="container pp__grid">
+      <!-- Table of contents: collapsible below 64em, sticky beside the text above. -->
+      <details class="pp-toc pp-toc--compact" data-pp-details>
+        <summary class="pp-toc__summary">
+          <span class="tagline">On this page</span>
+          <Icon name="chevron-down" size={20} class="pp-toc__chevron" />
+        </summary>
+        <nav aria-label="Privacy policy sections">
+          <ol role="list" class="pp-toc__list" data-pp-toc>
+            {
+              toc.map((item, i) => (
+                <li>
+                  <a class="pp-toc__link" href={`#${item.id}`}>
+                    <span class="pp-toc__num" aria-hidden="true">
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                    {item.title}
+                  </a>
+                </li>
+              ))
+            }
+          </ol>
+        </nav>
+      </details>
+
+      <aside class="pp-toc pp-toc--sticky">
+        <nav aria-labelledby="pp-toc-title">
+          <p id="pp-toc-title" class="tagline pp-toc__title">On this page</p>
+          <ol role="list" class="pp-toc__list" data-pp-toc>
+            {
+              toc.map((item, i) => (
+                <li>
+                  <a class="pp-toc__link" href={`#${item.id}`}>
+                    <span class="pp-toc__num" aria-hidden="true">
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                    {item.title}
+                  </a>
+                </li>
+              ))
+            }
+          </ol>
+        </nav>
+      </aside>
+
+      <article class="pp-prose" aria-label="Privacy policy">
+        <section id="who-we-are" data-pp-section>
+          <h2><span class="pp-num" aria-hidden="true">{n('who-we-are')}</span> Who we are</h2>
+          <p>
+            {site.name} (“{site.name}”, “we”, “us” or “our”) is a marketing, advertising, branding and creative
+            company based in India. We run the website <a href="/">{site.domain}</a>.
+          </p>
+          <p>
+            This policy explains how we collect, use, share and protect personal data, in line with the Digital
+            Personal Data Protection Act, 2023 (the “DPDP Act”) and the rules made under it. For the personal data
+            described here, we are the <strong>Data Fiduciary</strong> and you are the <strong>Data Principal</strong>.
+          </p>
+          <p>
+            If you have any questions about this policy or your personal data, email us at{' '}
+            <a href={mailtoUrl('Privacy question')}>{email}</a>.
+          </p>
+        </section>
+
+        <section id="scope" data-pp-section>
+          <h2><span class="pp-num" aria-hidden="true">{n('scope')}</span> What this policy covers</h2>
+          <p>This policy applies to personal data we collect when you:</p>
+          <ul>
+            <li>visit our website;</li>
+            <li>send us an enquiry through one of our forms;</li>
+            <li>contact us by email, phone or WhatsApp, or through our social media profiles.</li>
+          </ul>
+          <p>
+            It does not cover websites, apps or platforms run by others, including the social media platforms we link
+            to and WhatsApp itself. Their own privacy policies apply. When we provide services to a client under a
+            contract, personal data we handle on that client's behalf is governed by our agreement with them.
+          </p>
+        </section>
+
+        <section id="data-we-collect" data-pp-section>
+          <h2><span class="pp-num" aria-hidden="true">{n('data-we-collect')}</span> The personal data we collect</h2>
+          <h3>Information you give us</h3>
+          <ul>
+            <li>
+              <strong>Contact form:</strong> your name, email address, phone number (if you choose to share it) and
+              your message.
+            </li>
+            <li>
+              <strong>Project enquiry form:</strong> your name, company or brand name, email address, phone or WhatsApp
+              number, preferred contact method, the services you are interested in, your budget range and timeline,
+              your project details and, if you tell us, how you heard about us.
+            </li>
+            <li>
+              <strong>Your communications with us:</strong> when you email, call or message us on WhatsApp or social
+              media, we receive your name, your contact details, the content of your messages and any files you send.
+            </li>
+          </ul>
+          <h3>Information collected automatically</h3>
+          <ul>
+            <li>
+              <strong>Technical data:</strong> when you use the website, our hosting and security services process
+              technical information such as your IP address, browser and device type, the page you came from, the
+              pages you request and the date and time of your visit.
+            </li>
+            <li>
+              <strong>Form security:</strong> to protect our forms from spam and abuse, we use your IP address to limit
+              repeated submissions, and our forms include anti-spam checks. Where enabled, this includes Cloudflare
+              Turnstile, which processes technical signals from your browser to tell people and automated programs
+              apart.
+            </li>
+            <li>
+              <strong>Analytics and advertising cookies:</strong> only if enabled, and only with your consent. See{' '}
+              <a href="#cookies">Cookies and analytics</a>.
+            </li>
+          </ul>
+          <p>
+            We do not ask for sensitive information such as bank or card details, health information or government
+            identity numbers through this website. Please do not include them in your messages.
+          </p>
+        </section>
+
+        <section id="how-we-use" data-pp-section>
+          <h2><span class="pp-num" aria-hidden="true">{n('how-we-use')}</span> How we use your personal data</h2>
+          <p>We use your personal data only for clear, specific purposes:</p>
+          <ul>
+            <li>to respond to your enquiry and send you any proposal or quote you ask for;</li>
+            <li>to understand your brand, goals and requirements so we can recommend the right services;</li>
+            <li>
+              to communicate with you about your enquiry or project by email, phone or WhatsApp, using the details and
+              the preferred method you give us;
+            </li>
+            <li>to run, maintain and secure our website, including preventing spam, fraud and abuse;</li>
+            <li>to understand how our website is used and improve it, if you have consented to analytics;</li>
+            <li>to measure the effectiveness of our own advertising, if you have consented to advertising cookies;</li>
+            <li>to meet our legal, tax and accounting obligations, and to establish or defend legal claims.</li>
+          </ul>
+          <p>
+            We do not make automated decisions about you that have legal or similarly significant effects. We will not
+            send you marketing messages unless you have asked to receive them, and you can opt out at any time.
+          </p>
+        </section>
+
+        <section id="consent" data-pp-section>
+          <h2><span class="pp-num" aria-hidden="true">{n('consent')}</span> Consent and legal basis</h2>
+          <p>We process your personal data on one of the following grounds under the DPDP Act:</p>
+          <ul>
+            <li>
+              <strong>Your consent.</strong> When you submit one of our forms, you confirm that we may contact you
+              about your enquiry. Your consent covers only the purposes described in this policy.
+            </li>
+            <li>
+              <strong>Certain legitimate uses.</strong> For example, where you voluntarily give us your personal data
+              for a specific purpose, such as asking for a quote by email or WhatsApp, and have not told us you do not
+              consent to its use; or where processing is needed to comply with the law.
+            </li>
+          </ul>
+          <p>
+            <strong>Withdrawing consent.</strong> You can withdraw your consent at any time, as easily as you gave it,
+            by emailing <a href={mailtoUrl('Withdraw consent')}>{email}</a>. Once you do, we will stop processing your
+            personal data for that purpose, and ask our service providers to do the same, unless the law requires or
+            allows us to keep it. Withdrawing consent does not affect processing carried out before you withdrew it.
+          </p>
+        </section>
+
+        <section id="cookies" data-pp-section>
+          <h2><span class="pp-num" aria-hidden="true">{n('cookies')}</span> Cookies and analytics</h2>
+          <p>
+            Our website works without analytics or advertising cookies. We may use essential technical storage to
+            keep the site secure and working properly, and to remember your cookie choice.
+          </p>
+          <p>We may choose to use the following services to understand and improve our marketing:</p>
+          <ul>
+            <li><strong>Google Analytics</strong>, to understand how visitors use the website;</li>
+            <li><strong>Meta Pixel</strong>, to measure the effectiveness of our own advertising on Facebook and Instagram.</li>
+          </ul>
+          <p>
+            These services are switched on only if we enable them. When they are, a cookie notice asks for your
+            permission on your first visit, and they load only if you accept. If you decline, they do not load at all.
+            Either way, we remember your choice in your browser's local storage so we do not ask on every page.
+          </p>
+          <p>
+            You can change your choice at any time using “Cookie settings” in the website footer, and you can also
+            block or delete cookies in your browser settings.
+          </p>
+          <p>
+            When active, these services may collect information such as the pages you view, how you interact with
+            them, your device and browser, your approximate location (derived from your IP address) and identifiers
+            stored in cookies. Google and Meta process this information under their own privacy policies.
+          </p>
+        </section>
+
+        <section id="sharing" data-pp-section>
+          <h2><span class="pp-num" aria-hidden="true">{n('sharing')}</span> Who we share it with</h2>
+          <p>
+            <strong>We never sell your personal data</strong>, and we do not share it with others for their own
+            marketing. We share it only when needed, with:
+          </p>
+          <ul>
+            <li>
+              <strong>Service providers who work on our behalf</strong> (Data Processors): website hosting and security
+              providers, the email service that delivers form enquiries to our inbox, spam-protection services and, only
+              if enabled and consented to, analytics and advertising providers. They may process your data only on our
+              instructions and under contract.
+            </li>
+            <li>
+              <strong>Platforms you choose to contact us through</strong>, such as WhatsApp, Instagram, Facebook or
+              LinkedIn, which process your messages under their own terms.
+            </li>
+            <li>
+              <strong>Professional advisers</strong>, such as lawyers, accountants and auditors, who are bound by
+              confidentiality.
+            </li>
+            <li>
+              <strong>Government authorities, courts or regulators</strong>, where the law requires it, or where it is
+              necessary to protect our rights, safety or property, or those of others.
+            </li>
+            <li>
+              <strong>A successor business</strong>, if {site.name} is reorganised, merged or sold, on the condition
+              that your personal data stays protected as described in this policy.
+            </li>
+          </ul>
+          <h3>Processing outside India</h3>
+          <p>
+            Some of our service providers may store or process data on servers outside India. Where this happens, we
+            transfer personal data only as the DPDP Act permits, and never to a country or territory restricted by the
+            Central Government.
+          </p>
+        </section>
+
+        <section id="retention" data-pp-section>
+          <h2><span class="pp-num" aria-hidden="true">{n('retention')}</span> How long we keep it</h2>
+          <p>We keep personal data only for as long as we need it for the purpose it was collected for:</p>
+          <ul>
+            <li>
+              <strong>Enquiries:</strong> for as long as needed to respond and follow up. If an enquiry does not lead
+              to work together, we delete it once it is no longer needed for that purpose.
+            </li>
+            <li>
+              <strong>Clients:</strong> for the length of our working relationship, and afterwards for as long as the
+              law requires, for example for tax and accounting records.
+            </li>
+            <li>
+              <strong>Technical and security logs:</strong> for a limited period, to keep the website and our forms
+              secure.
+            </li>
+          </ul>
+          <p>
+            When personal data is no longer needed, or you withdraw your consent, we delete or anonymise it, unless the
+            law requires us to keep it for longer.
+          </p>
+        </section>
+
+        <section id="security" data-pp-section>
+          <h2><span class="pp-num" aria-hidden="true">{n('security')}</span> How we protect it</h2>
+          <p>
+            We take reasonable security safeguards to protect your personal data from unauthorised access, use,
+            disclosure, loss or damage. These include encrypted connections (HTTPS) across our website, limiting access
+            to the people who need it, protecting our forms against spam and abuse, and working with reputable service
+            providers.
+          </p>
+          <p>
+            No method of transmission or storage is completely secure. If a personal data breach occurs, we will inform
+            the Data Protection Board of India and the people affected, as the DPDP Act requires.
+          </p>
+        </section>
+
+        <section id="your-rights" data-pp-section>
+          <h2><span class="pp-num" aria-hidden="true">{n('your-rights')}</span> Your rights</h2>
+          <p>Under the DPDP Act, you have the right to:</p>
+          <ul>
+            <li>
+              <strong>Access information</strong> about your personal data: a summary of the personal data we hold
+              about you and how we process it, and the identities of anyone we have shared it with, together with a
+              description of what was shared.
+            </li>
+            <li>
+              <strong>Correction, completion and updating:</strong> ask us to correct inaccurate or misleading personal
+              data, complete what is incomplete and update what has changed.
+            </li>
+            <li>
+              <strong>Erasure:</strong> ask us to erase personal data we no longer need, unless the law requires us to
+              keep it.
+            </li>
+            <li><strong>Withdraw consent</strong> at any time, as easily as you gave it.</li>
+            <li>
+              <strong>Grievance redressal:</strong> have your concerns about our handling of your personal data heard
+              and resolved (see <a href="#grievances">Grievance redressal</a>).
+            </li>
+            <li>
+              <strong>Nominate</strong> another person to exercise these rights on your behalf in the event of your
+              death or incapacity.
+            </li>
+          </ul>
+          <p>
+            To exercise any of these rights, email <a href={mailtoUrl('Data protection request')}>{email}</a>, ideally
+            from the email address you used with us, and tell us which right you would like to exercise. We may need
+            to confirm your identity before we act on your request. We will respond without undue delay and within the
+            time required by the DPDP Act and its rules.
+          </p>
+          <p>
+            We ask that the information you give us is accurate, and that requests and grievances are made in good
+            faith, as the DPDP Act expects of Data Principals.
+          </p>
+        </section>
+
+        <section id="grievances" data-pp-section>
+          <h2><span class="pp-num" aria-hidden="true">{n('grievances')}</span> Grievance redressal</h2>
+          <!-- TODO(launch): Grievance Officer: [name to be confirmed]. Add the name and designation here once appointed. -->
+          <p>
+            If you have a concern or complaint about how we handle your personal data, please contact us first, so we
+            can put it right.
+          </p>
+          <div class="pp-callout">
+            <p class="tagline pp-callout__label">Grievances</p>
+            <p class="pp-callout__line">
+              <Icon name="mail" size={20} />
+              <a href={mailtoUrl('Privacy grievance')}>{email}</a>
+            </p>
+            <p class="pp-callout__note">Please use the subject line “Privacy grievance”.</p>
+          </div>
+          <p>
+            We will acknowledge your grievance and respond within the time required by the DPDP Act and its rules. If
+            you are not satisfied with our response, you may complain to the Data Protection Board of India once you
+            have used our grievance redressal process.
+          </p>
+        </section>
+
+        <section id="children" data-pp-section>
+          <h2><span class="pp-num" aria-hidden="true">{n('children')}</span> Children's personal data</h2>
+          <p>
+            Our website and services are intended for businesses and adults, and are not directed at children (people
+            under 18, as defined by the DPDP Act). We do not knowingly collect children's personal data.
+          </p>
+          <p>
+            If you are under 18, please do not send us personal data without the verifiable consent of a parent or
+            lawful guardian. If we learn that we have collected a child's personal data without that consent, we will
+            delete it.
+          </p>
+        </section>
+
+        <section id="changes" data-pp-section>
+          <h2><span class="pp-num" aria-hidden="true">{n('changes')}</span> Changes to this policy</h2>
+          <p>
+            We may update this policy from time to time to reflect changes in our services, our practices or the law.
+            The “Last updated” date at the top shows when it last changed. If we make significant changes, we will take
+            reasonable steps to let you know, for example with a notice on our website.
+          </p>
+        </section>
+
+        <section id="contact" data-pp-section>
+          <h2><span class="pp-num" aria-hidden="true">{n('contact')}</span> Contact us</h2>
+          <p>
+            For any question about this policy or your personal data, email{' '}
+            <a href={mailtoUrl('Privacy question')}>{email}</a> or use our <a href="/contact/">contact page</a>.
+          </p>
+          <p class="pp-last">
+            Last updated: <time datetime={updated.iso}>{updated.label}</time>
+          </p>
+        </section>
+      </article>
+    </div>
+  </div>
 </BaseLayout>
+
+<script>
+  /**
+   * Highlights the section being read in every table of contents on the page,
+   * and closes the compact (mobile) contents after a link is chosen.
+   */
+  function initPrivacyToc() {
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-pp-section]'));
+    const lists = Array.from(document.querySelectorAll<HTMLElement>('[data-pp-toc]'));
+    if (!sections.length || !lists.length) return;
+
+    const setCurrent = (id: string) => {
+      lists.forEach((list) => {
+        list.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((link) => {
+          if (link.hash === `#${id}`) link.setAttribute('aria-current', 'true');
+          else link.removeAttribute('aria-current');
+        });
+      });
+    };
+
+    if ('IntersectionObserver' in window) {
+      const visible = new Set<string>();
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) visible.add(entry.target.id);
+            else visible.delete(entry.target.id);
+          });
+          const first = sections.find((s) => visible.has(s.id));
+          if (first) setCurrent(first.id);
+        },
+        { rootMargin: '-25% 0px -60% 0px' },
+      );
+      sections.forEach((section) => observer.observe(section));
+    }
+
+    document.querySelectorAll<HTMLDetailsElement>('[data-pp-details]').forEach((details) => {
+      details.addEventListener('click', (event) => {
+        if ((event.target as HTMLElement).closest('a[href^="#"]')) details.open = false;
+      });
+    });
+  }
+
+  initPrivacyToc();
+</script>
+
+<style>
+  .pp-updated {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+    color: var(--c-grey);
+  }
+
+  .pp-updated time {
+    color: var(--c-ivory);
+  }
+
+  .pp-updated :global(.icon) {
+    color: var(--c-saffron);
+  }
+
+  .pp {
+    padding-block: var(--section-pad-sm) var(--section-pad);
+  }
+
+  .pp__grid {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  /* ---- Table of contents ----------------------------------------------- */
+  .pp-toc--sticky {
+    display: none;
+  }
+
+  .pp-toc--compact {
+    border-block-start: var(--line) solid var(--line-strong);
+    border-block-end: 1px solid var(--line-color);
+    margin-block-end: var(--space-5);
+  }
+
+  .pp-toc__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-block-size: 3.25rem;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .pp-toc__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .pp-toc__summary :global(.pp-toc__chevron) {
+    transition: transform var(--dur-1) var(--ease-out);
+  }
+
+  .pp-toc--compact[open] :global(.pp-toc__chevron) {
+    transform: rotate(180deg);
+  }
+
+  .pp-toc--compact .pp-toc__list {
+    padding-block-end: var(--space-4);
+  }
+
+  .pp-toc__title {
+    margin-block-end: var(--space-4);
+    color: var(--fg-muted);
+    font-size: 0.6875rem;
+  }
+
+  .pp-toc__list {
+    display: grid;
+  }
+
+  .pp-toc__link {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    align-items: baseline;
+    min-block-size: 2.75rem;
+    padding-block: 0.625rem;
+    padding-inline-start: var(--space-3);
+    border-inline-start: var(--line) solid var(--line-color);
+    color: var(--fg-muted);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-medium);
+    line-height: 1.4;
+    text-decoration: none;
+    transition:
+      color var(--dur-micro) var(--ease-out),
+      border-color var(--dur-micro) var(--ease-out);
+  }
+
+  .pp-toc__num {
+    font-family: var(--font-display);
+    font-size: var(--fs-caption);
+    font-weight: var(--fw-semibold);
+  }
+
+  .pp-toc__link:hover {
+    color: var(--fg);
+  }
+
+  .pp-toc__link[aria-current='true'] {
+    border-inline-start-color: var(--c-saffron);
+    color: var(--fg);
+    font-weight: var(--fw-semibold);
+  }
+
+  /* ---- Prose ------------------------------------------------------------ */
+  .pp-prose {
+    min-inline-size: 0;
+    max-inline-size: 46rem;
+    font-size: 1.0625rem;
+    line-height: 1.7;
+  }
+
+  .pp-prose section + section {
+    margin-block-start: clamp(3rem, 2.25rem + 2.5vw, 4.5rem);
+  }
+
+  .pp-prose h2 {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-4);
+    margin-block-end: var(--space-5);
+    padding-block-start: var(--space-4);
+    border-block-start: var(--line) solid var(--line-strong);
+    font-size: var(--fs-h3);
+    font-weight: var(--fw-bold);
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+
+  .pp-num {
+    flex: none;
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+    color: var(--fg-muted);
+  }
+
+  .pp-prose h3 {
+    margin-block: var(--space-6) var(--space-3);
+    font-size: var(--fs-h4);
+    font-weight: var(--fw-semibold);
+  }
+
+  .pp-prose p,
+  .pp-prose ul {
+    color: var(--c-ink-muted);
+  }
+
+  .pp-prose p + p,
+  .pp-prose p + ul,
+  .pp-prose ul + p,
+  .pp-prose div + p,
+  .pp-prose p + div {
+    margin-block-start: var(--space-4);
+  }
+
+  .pp-prose strong {
+    font-weight: var(--fw-semibold);
+    color: var(--fg);
+  }
+
+  .pp-prose ul {
+    display: grid;
+    gap: var(--space-3);
+    padding-inline-start: 0;
+    list-style: none;
+  }
+
+  .pp-prose ul > li {
+    position: relative;
+    padding-inline-start: 1.5rem;
+  }
+
+  /* A small saffron square marker — geometric and level, like the symbol. */
+  .pp-prose ul > li::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: 0.125rem;
+    inset-block-start: 0.68em;
+    inline-size: 0.4375rem;
+    aspect-ratio: 1;
+    background: var(--c-saffron);
+  }
+
+  .pp-prose a {
+    color: var(--fg);
+    font-weight: var(--fw-semibold);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--c-saffron);
+    text-underline-offset: 0.22em;
+    overflow-wrap: anywhere;
+  }
+
+  .pp-prose a:hover {
+    text-decoration-thickness: var(--line);
+  }
+
+  .pp-callout {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-5) var(--space-5) var(--space-5) var(--space-5);
+    border-inline-start: var(--line) solid var(--c-saffron);
+    background: var(--bg-raised);
+  }
+
+  .pp-callout__label {
+    color: var(--fg-muted);
+    font-size: 0.6875rem;
+  }
+
+  .pp-prose .pp-callout__line {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--fs-h4);
+    color: var(--fg);
+  }
+
+  .pp-callout__line a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+  }
+
+  .pp-prose .pp-callout__note {
+    margin: 0;
+    font-size: var(--fs-small);
+  }
+
+  .pp-prose .pp-last {
+    margin-block-start: var(--space-7);
+    padding-block-start: var(--space-4);
+    border-block-start: 1px solid var(--line-color);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+  }
+
+  @media (min-width: 64em) {
+    .pp__grid {
+      grid-template-columns: minmax(15rem, 18rem) minmax(0, 1fr);
+      column-gap: clamp(3rem, 7vw, 8rem);
+      align-items: start;
+    }
+
+    .pp-toc--compact {
+      display: none;
+    }
+
+    .pp-toc--sticky {
+      display: block;
+      position: sticky;
+      inset-block-start: calc(var(--header-h) + 2rem);
+      max-block-size: calc(100svh - var(--header-h) - 4rem);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+  }
+</style>

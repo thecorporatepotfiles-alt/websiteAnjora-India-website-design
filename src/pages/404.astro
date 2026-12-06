@@ -1,8 +1,315 @@
 ---
-/** STUB — to be implemented. */
+/**
+ * 404 — page not found. Charcoal, calm and helpful: a large "404" whose 0 is
+ * the saffron sun ring (a CSS ring, not the logo's O), three clear ways out
+ * and a short list of popular pages. Not indexed.
+ */
+import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import PageHero from '@/components/sections/PageHero.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { serviceHref, sortServices } from '@/components/services/service-utils';
+import { ctas } from '@/config/site';
+
+/** Services to suggest, by file name; any that no longer exist are skipped. */
+const suggested = ['social-media-management', 'meta-advertising', 'branding-brand-identity', 'event-branding'];
+const services = sortServices(await getCollection('services', (s) => suggested.includes(s.id)));
+
+const popular = [
+  { label: 'All services', href: '/services/', note: 'Everything we do' },
+  ...services.map((s) => ({ label: s.data.shortTitle, href: serviceHref(s.id), note: 'Service' })),
+  { label: 'Our approach', href: '/our-approach/', note: 'How we work' },
+  { label: ctas.startProject.label, href: ctas.startProject.href, note: 'Tell us about your brand' },
+];
 ---
-<BaseLayout title="Page not found" noindex>
-  <PageHero eyebrow="Error 404" title="This page doesn't exist." />
+
+<BaseLayout
+  title="Page not found"
+  description="The page you were looking for could not be found. Explore ANJORA INDIA services, our approach or get in touch."
+  noindex
+  surface="charcoal"
+>
+  <section class="nf surface-charcoal" aria-labelledby="nf-title">
+    <div class="nf__decor" aria-hidden="true">
+      <span class="nf__slope"></span>
+      <span class="nf__rule"></span>
+    </div>
+
+    <div class="container nf__grid">
+      <div class="nf__main">
+        <p class="nf__code" aria-hidden="true">
+          <span class="nf__digit">4</span><span class="nf__ring"></span><span class="nf__digit nf__digit--last">4</span>
+        </p>
+        <p class="eyebrow eyebrow--ring nf__eyebrow">Error 404</p>
+        <h1 id="nf-title" class="t-h1 t-upper nf__title">This page doesn't exist.</h1>
+        <p class="t-lead nf__lead">
+          It may have moved, been renamed or never existed. Let's get you somewhere useful.
+        </p>
+        <div class="nf__actions">
+          <a class="btn btn--primary" href="/">
+            Back to home
+            <Icon name="arrow-right" size={20} />
+          </a>
+          <a class="btn btn--secondary" href="/services/">
+            Our services
+            <Icon name="arrow-up-right" size={20} />
+          </a>
+          <a class="btn btn--secondary" href="/contact/">
+            Contact us
+            <Icon name="arrow-up-right" size={20} />
+          </a>
+        </div>
+      </div>
+
+      <nav class="nf__popular" aria-labelledby="nf-popular-title">
+        <h2 id="nf-popular-title" class="tagline nf__popular-title">Popular pages</h2>
+        <ul role="list" class="nf__list">
+          {
+            popular.map((item) => (
+              <li>
+                <a class="nf__link" href={item.href}>
+                  <span class="nf__link-copy">
+                    <span class="nf__link-label">{item.label}</span>
+                    <span class="nf__link-note">{item.note}</span>
+                  </span>
+                  <Icon name="arrow-right" size={20} />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </div>
+  </section>
 </BaseLayout>
+
+<style>
+  .nf {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-block-size: 100svh;
+    display: grid;
+    align-items: center;
+    padding-block: calc(var(--header-h) + clamp(2.5rem, 1rem + 5vw, 5rem)) clamp(6.5rem, 4rem + 6vw, 8rem);
+    background:
+      radial-gradient(56rem 36rem at 20% 0%, rgb(229 138 36 / 0.1), transparent 60%),
+      var(--c-charcoal);
+  }
+
+  /* ---- Decor ----------------------------------------------------------- */
+  .nf__decor {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  /* A saffron panel cut at the A's slope, in the bottom-right corner. */
+  .nf__slope {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-end: -1.5rem;
+    block-size: 4.25rem;
+    inline-size: 11rem;
+    background: var(--c-saffron);
+    clip-path: polygon(24% 0, 100% 0, 100% 100%, 0 100%);
+    animation: nf-slope var(--dur-3) var(--ease-out) 0.2s both;
+  }
+
+  .nf__rule {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    block-size: 1px;
+    background: linear-gradient(90deg, transparent, rgb(196 154 85 / 0.55) 30%, rgb(196 154 85 / 0.55) 70%, transparent);
+  }
+
+  /* ---- Layout ---------------------------------------------------------- */
+  .nf__grid {
+    position: relative;
+    display: grid;
+    gap: clamp(3rem, 2rem + 4vw, 5rem);
+  }
+
+  .nf__main {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-5);
+  }
+
+  /* ---- 4 ◯ 4 ------------------------------------------------------------
+     The ring is sized to the digits' cap height and sits on their baseline,
+     so it reads as the 0. Ring weight follows the O: about a fifth. */
+  .nf__code {
+    display: flex;
+    align-items: baseline;
+    margin-block-end: var(--space-2);
+    font-family: var(--font-display);
+    font-size: clamp(6.5rem, 3.5rem + 15vw, 15rem);
+    font-weight: var(--fw-bold);
+    line-height: 0.8;
+    letter-spacing: -0.04em;
+    color: var(--c-ivory);
+  }
+
+  .nf__digit {
+    display: inline-block;
+    animation: nf-rise var(--dur-3) var(--ease-out) both;
+  }
+
+  .nf__digit--last {
+    animation-delay: 0.16s;
+  }
+
+  .nf__ring {
+    display: inline-block;
+    flex: none;
+    inline-size: 0.72em;
+    block-size: 0.72em;
+    margin-inline: 0.06em 0.1em;
+    border-radius: 50%;
+    border: 0.15em solid var(--c-saffron);
+    animation: nf-settle var(--dur-3) var(--ease-out) 0.08s both;
+  }
+
+  .nf__eyebrow {
+    animation: nf-rise var(--dur-2) var(--ease-out) 0.2s both;
+  }
+
+  .nf__title {
+    max-inline-size: 14ch;
+    animation: nf-rise var(--dur-3) var(--ease-out) 0.24s both;
+  }
+
+  .nf__lead {
+    max-inline-size: 34rem;
+    animation: nf-rise var(--dur-3) var(--ease-out) 0.3s both;
+  }
+
+  .nf__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-block-start: var(--space-2);
+    animation: nf-rise var(--dur-3) var(--ease-out) 0.36s both;
+  }
+
+  @media (max-width: 30em) {
+    .nf__actions {
+      inline-size: 100%;
+    }
+    .nf__actions .btn {
+      inline-size: 100%;
+    }
+  }
+
+  /* ---- Popular pages --------------------------------------------------- */
+  .nf__popular {
+    display: grid;
+    align-content: start;
+    gap: var(--space-4);
+    animation: nf-rise var(--dur-3) var(--ease-out) 0.44s both;
+  }
+
+  .nf__popular-title {
+    color: var(--c-gold);
+    font-size: 0.6875rem;
+  }
+
+  .nf__list {
+    border-block-start: var(--line) solid var(--line-strong);
+  }
+
+  .nf__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-block-size: 3.5rem;
+    padding-block: var(--space-3);
+    border-block-end: 1px solid var(--line-color);
+    text-decoration: none;
+    background-image: linear-gradient(var(--c-saffron), var(--c-saffron));
+    background-repeat: no-repeat;
+    background-size: 0% var(--line);
+    background-position: 0 100%;
+    transition: background-size var(--dur-2) var(--ease-out);
+  }
+
+  .nf__link-copy {
+    display: grid;
+    gap: 0.125rem;
+  }
+
+  .nf__link-label {
+    font-family: var(--font-display);
+    font-size: var(--fs-h4);
+    font-weight: var(--fw-semibold);
+    line-height: 1.25;
+  }
+
+  .nf__link-note {
+    font-size: var(--fs-caption);
+    color: var(--fg-muted);
+  }
+
+  .nf__link :global(.icon) {
+    color: var(--c-grey);
+    transition:
+      transform var(--dur-1) var(--ease-out),
+      color var(--dur-1) var(--ease-out);
+  }
+
+  .nf__link:hover,
+  .nf__link:focus-visible {
+    background-size: 100% var(--line);
+  }
+
+  .nf__link:hover :global(.icon),
+  .nf__link:focus-visible :global(.icon) {
+    color: var(--c-saffron);
+    transform: translateX(0.25rem);
+  }
+
+  @media (min-width: 64em) {
+    .nf__grid {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+      align-items: end;
+      column-gap: clamp(3rem, 7vw, 8rem);
+    }
+
+    .nf__slope {
+      inset-block: 0;
+      inset-inline-end: -12rem;
+      block-size: auto;
+      inline-size: 26rem;
+      clip-path: polygon(62.5% 0, 100% 0, 100% 100%, 0 100%);
+      opacity: 0.95;
+    }
+
+    .nf__popular {
+      /* Keep the list clear of the slope panel. */
+      margin-inline-end: clamp(4rem, 9vw, 9rem);
+    }
+  }
+
+  @keyframes nf-rise {
+    from {
+      opacity: 0;
+      transform: translateY(1.25rem);
+    }
+  }
+
+  @keyframes nf-settle {
+    from {
+      opacity: 0;
+      transform: translateY(-0.12em);
+    }
+  }
+
+  @keyframes nf-slope {
+    from {
+      transform: translateY(100%);
+    }
+  }
+</style>

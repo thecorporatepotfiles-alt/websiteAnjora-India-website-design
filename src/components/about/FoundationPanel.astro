@@ -43,6 +43,7 @@ const words = ['Strategy', 'Creativity', 'Consistency'];
 <style>
   .fp {
     --cut: clamp(4.5rem, 3rem + 4vw, 7.5rem);
+    container-type: inline-size;
     position: relative;
     isolation: isolate;
     overflow: hidden;
@@ -97,7 +98,8 @@ const words = ['Strategy', 'Creativity', 'Consistency'];
 
   .fp__word {
     font-family: var(--font-display);
-    font-size: clamp(1.75rem, 1.2rem + 2.2vw, 3rem);
+    /* Sized to the panel so the longest word ("Consistency") always fits. */
+    font-size: clamp(1.5rem, 9cqi, 3rem);
     font-weight: var(--fw-semibold);
     line-height: 1.05;
     letter-spacing: var(--ls-display);

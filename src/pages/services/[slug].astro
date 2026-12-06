@@ -226,13 +226,15 @@ const jsonLd = [
     )
   }
 
-  <CtaBand
-    id="service-cta"
-    title={`Ready to talk about ${data.shortTitle}?`}
-    text="Tell us where your brand is today and where you want it to go. We will recommend a clear, practical way forward."
-    primary={{ label: 'Start a Project', href: startHref }}
-    secondary={{ label: "Let's Talk", href: '/contact/' }}
-  />
+  <div class="svc-cta">
+    <CtaBand
+      id="service-cta"
+      title={`Ready to talk about ${data.shortTitle}?`}
+      text="Tell us where your brand is today and where you want it to go. We will recommend a clear, practical way forward."
+      primary={{ label: 'Start a Project', href: startHref }}
+      secondary={{ label: "Let's Talk", href: '/contact/' }}
+    />
+  </div>
 </BaseLayout>
 
 <style>
@@ -391,11 +393,20 @@ const jsonLd = [
   }
 
   .outcome__text {
+    max-inline-size: 36rem;
     color: var(--fg-muted);
     line-height: 1.6;
   }
 
-  @media (max-width: 47.99em) {
+  .outcome__title,
+  .outcome__text {
+    min-inline-size: 0;
+    overflow-wrap: break-word;
+  }
+
+  /* Up to 64em the cards stack, numeral beside the copy: three columns are
+     too narrow for long single-word titles such as "Accountability". */
+  @media (max-width: 63.99em) {
     .outcome {
       grid-template-columns: auto minmax(0, 1fr);
       column-gap: var(--space-5);
@@ -416,7 +427,7 @@ const jsonLd = [
     }
   }
 
-  @media (min-width: 48em) {
+  @media (min-width: 64em) {
     .svc-outcomes__list {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
@@ -608,6 +619,13 @@ const jsonLd = [
       position: sticky;
       inset-block-start: calc(var(--header-h) + 1.5rem);
     }
+  }
+
+  /* ---- Closing CTA ----------------------------------------------------------
+     Service names put long single words ("MANAGEMENT?") into the display
+     title; below ~370px cap the size so the word never outgrows the column. */
+  .svc-cta :global(.cta-band__title) {
+    font-size: min(var(--fs-display), 10.5vw);
   }
 
   /* ---- Related ------------------------------------------------------------ */

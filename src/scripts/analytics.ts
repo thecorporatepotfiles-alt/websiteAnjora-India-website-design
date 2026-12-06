@@ -116,10 +116,10 @@ function loadPixel(id: string): void {
   if (pixelLoaded) return;
   pixelLoaded = true;
   if (!window.fbq) {
-    const fbq = function fbq(...args: unknown[]) {
+    const fbq = ((...args: unknown[]) => {
       if (fbq.callMethod) fbq.callMethod(...args);
       else fbq.queue.push(args);
-    } as FbqStub;
+    }) as FbqStub;
     fbq.push = fbq;
     fbq.loaded = true;
     fbq.version = '2.0';

@@ -1,0 +1,81 @@
+---
+/**
+ * About · How we work — the four stages in summary, on the shared stage
+ * timeline (the same component as the home page and /our-approach/), with a
+ * link to the full approach page.
+ */
+import Icon from '@/components/ui/Icon.astro';
+import StageTimeline from '@/components/story/StageTimeline.astro';
+import { approachStages } from '@/data/brand-story';
+import { numberWord } from '@/components/services/service-utils';
+---
+
+<section class="section surface-ivory aproc" aria-labelledby="process-title">
+  <div class="container aproc__inner">
+    <header class="aproc__head">
+      <div class="aproc__title-wrap">
+        <p class="eyebrow eyebrow--ring" data-reveal="fade">How we work</p>
+        <h2 id="process-title" class="t-h2 t-upper aproc__title" data-reveal>
+          {numberWord(approachStages.length)} stages. <span class="accent">No guesswork.</span>
+        </h2>
+      </div>
+      <div class="aproc__aside">
+        <p class="t-lead aproc__lead" data-reveal style="--reveal-delay:100">
+          Every project follows the same clear path, and each stage ends with something you can see, question and
+          approve before we move on.
+        </p>
+        <a class="btn btn--secondary aproc__cta" href="/our-approach/" data-reveal style="--reveal-delay:160">
+          See our approach
+          <Icon name="arrow-right" size={20} />
+        </a>
+      </div>
+    </header>
+
+    <StageTimeline />
+  </div>
+</section>
+
+<style>
+  .aproc__inner {
+    display: grid;
+    gap: clamp(3rem, 2rem + 4vw, 5.5rem);
+  }
+
+  .aproc__head {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .aproc__title-wrap {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .aproc__title {
+    max-inline-size: 14ch;
+  }
+
+  .aproc__aside {
+    display: grid;
+    gap: var(--space-5);
+    max-inline-size: 34rem;
+  }
+
+  .aproc__cta {
+    justify-self: start;
+  }
+
+  @media (max-width: 30em) {
+    .aproc__cta {
+      justify-self: stretch;
+    }
+  }
+
+  @media (min-width: 64em) {
+    .aproc__head {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: end;
+      column-gap: clamp(3rem, 6vw, 7rem);
+    }
+  }
+</style>

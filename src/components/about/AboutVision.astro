@@ -96,6 +96,7 @@ const beliefs = [
   }
 
   .av-belief {
+    container-type: inline-size;
     display: grid;
     align-content: start;
     gap: var(--space-3);
@@ -108,8 +109,9 @@ const beliefs = [
     color: var(--fg-muted);
   }
 
+  /* Sized to its column so the longest word ("Consistency") always fits. */
   .av-belief__title {
-    font-size: clamp(2rem, 1.5rem + 2vw, 3.25rem);
+    font-size: clamp(1.75rem, 13cqi, 3.25rem);
   }
 
   .av-belief__line {
