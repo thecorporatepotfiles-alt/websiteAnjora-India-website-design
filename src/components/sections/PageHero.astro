@@ -69,7 +69,7 @@ const { eyebrow, title, lead, crumbs = [], upper = false, size = 'h1', decor = t
       {lead && <p class="t-lead page-hero__lead">{lead}</p>}
       {
         Astro.slots.has('default') && (
-          <div class="page-hero__actions">
+          <div class="page-hero__actions" data-fab-avoid>
             <slot />
           </div>
         )
@@ -224,8 +224,9 @@ const { eyebrow, title, lead, crumbs = [], upper = false, size = 'h1', decor = t
     }
   }
 
-  /* Mobile: keep the slope in the bottom-right corner, clear of the text. */
-  @media (max-width: 47.99em) {
+  /* Mobile and tablet portrait: keep the slope in the bottom-right corner,
+     clear of the text (the tall panel overlaps the lead up to ~850px). */
+  @media (max-width: 55.99em) {
     .page-hero {
       padding-block-end: 6.5rem;
     }

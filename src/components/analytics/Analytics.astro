@@ -105,6 +105,16 @@ const enabled = Boolean(ga || pixel);
     justify-content: center;
   }
 
+  @media (max-width: 47.99em) {
+    .consent {
+      gap: var(--space-2);
+      padding: var(--space-4);
+    }
+    .consent__title {
+      font-size: 1rem;
+    }
+  }
+
   @media (min-width: 48em) {
     .consent {
       inset-inline-end: auto;

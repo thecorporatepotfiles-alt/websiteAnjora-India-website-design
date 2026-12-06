@@ -22,6 +22,42 @@ const { message } = Astro.props;
   <span class="wa-fab__label" aria-hidden="true">Chat with us</span>
 </a>
 
+<script>
+  // Step aside while the button would cover a call to action marked
+  // [data-fab-avoid] (e.g. the hero buttons on phones).
+  const fab = document.querySelector<HTMLElement>('[data-wa-fab]');
+  const avoid = [...document.querySelectorAll<HTMLElement>('[data-fab-avoid]')];
+  if (fab && avoid.length) {
+    let queued = false;
+    const check = () => {
+      queued = false;
+      const f = fab.getBoundingClientRect();
+      // Use the button's resting box even while it is hidden or animating.
+      const top = window.innerHeight - f.height - 24;
+      const left = f.left - 12;
+      const covers = avoid.some((el) => {
+        const r = el.getBoundingClientRect();
+        if (!r.width) return false;
+        for (const child of el.children) {
+          const c = child.getBoundingClientRect();
+          if (c.bottom > top && c.top < window.innerHeight && c.right > left && c.left < f.right + 12) return true;
+        }
+        return false;
+      });
+      fab.classList.toggle('is-yielding', covers);
+    };
+    const queue = () => {
+      if (!queued) {
+        queued = true;
+        requestAnimationFrame(check);
+      }
+    };
+    addEventListener('scroll', queue, { passive: true });
+    addEventListener('resize', queue);
+    check();
+  }
+</script>
+
 <style>
   .wa-fab {
     position: fixed;
@@ -71,7 +107,8 @@ const { message } = Astro.props;
     }
   }
 
-  :global(html[data-fab='hidden']) .wa-fab {
+  :global(html[data-fab='hidden']) .wa-fab,
+  .wa-fab.is-yielding {
     opacity: 0;
     transform: translateY(1rem);
     pointer-events: none;
