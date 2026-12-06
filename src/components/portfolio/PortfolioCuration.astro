@@ -1,0 +1,271 @@
+---
+/**
+ * <PortfolioCuration /> — the honest "being curated" state of /portfolio/,
+ * shown while no case study is published (brief §7). It explains what will
+ * appear here and how each project will be presented, then offers real next
+ * steps. No thumbnails, no invented projects.
+ */
+import Icon from '@/components/ui/Icon.astro';
+import { ctas } from '@/config/site';
+import { portfolioCategories, portfolioCategoryKeys } from './portfolio';
+
+const structure = [
+  { title: 'The brief', text: 'What the client needed, and why it mattered to their business.' },
+  { title: 'The thinking', text: 'The insight and strategy behind the idea.' },
+  { title: 'The work', text: 'What we made, shown properly and in context.' },
+  { title: 'The outcome', text: 'What changed, reported only where it can be verified.' },
+];
+---
+
+<section class="section surface-ivory pf-cur" aria-labelledby="curation-title">
+  <div class="container">
+    <div class="pf-cur__grid">
+      <div class="pf-cur__intro">
+        <p class="eyebrow eyebrow--ring" data-reveal="fade">What will appear here</p>
+        <h2 id="curation-title" class="t-h2 t-upper pf-cur__title" data-reveal>Curated, not crowded.</h2>
+        <p class="t-lead pf-cur__lead" data-reveal style="--reveal-delay:100">
+          We would rather show a few projects properly than many in passing. Work will be published here with our
+          clients' permission, across six kinds of project.
+        </p>
+
+        <ul role="list" class="pf-cur__chips" aria-label="Kinds of work" data-reveal-stagger="60">
+          {
+            portfolioCategoryKeys.map((key) => (
+              <li class="pf-chip" data-reveal="fade">
+                {portfolioCategories[key].label}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="pf-cur__structure">
+        <p class="tagline pf-cur__structure-label" data-reveal="fade">Every case study will show</p>
+        <ol role="list" class="pf-steps" data-reveal-stagger="90">
+          {
+            structure.map((step, i) => (
+              <li class="pf-step" data-reveal>
+                <span class="pf-step__num" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <div class="pf-step__copy">
+                  <h3 class="t-h4 pf-step__title">{step.title}</h3>
+                  <p class="pf-step__text">{step.text}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+
+    <aside class="pf-talk surface-charcoal" aria-labelledby="talk-title" data-reveal>
+      <div class="pf-talk__decor" aria-hidden="true">
+        <span class="pf-talk__slope"></span>
+        <span class="pf-talk__ring"></span>
+      </div>
+      <div class="pf-talk__copy">
+        <h2 id="talk-title" class="t-h3 t-upper pf-talk__title">Want to see relevant work now?</h2>
+        <p class="pf-talk__text">
+          Tell us about your brand and what you are planning. We will walk you through work relevant to your sector
+          in a conversation, and talk through how we would approach yours.
+        </p>
+      </div>
+      <div class="pf-talk__actions">
+        <a class="btn btn--primary" href="/contact/" data-track="cta_click" data-track-label="portfolio_ask_work">
+          Ask to see relevant work
+          <Icon name="arrow-right" size={20} />
+        </a>
+        <a class="btn btn--secondary" href={ctas.startProject.href}>
+          {ctas.startProject.label}
+          <Icon name="arrow-up-right" size={20} />
+        </a>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<style>
+  .pf-cur__grid {
+    display: grid;
+    gap: clamp(3rem, 2rem + 4vw, 5rem);
+  }
+
+  .pf-cur__intro {
+    display: grid;
+    align-content: start;
+    gap: var(--space-5);
+  }
+
+  .pf-cur__title {
+    max-inline-size: 14ch;
+  }
+
+  .pf-cur__lead {
+    max-inline-size: 34rem;
+  }
+
+  /* Chips: square, level, with the sun ring as a marker. */
+  .pf-cur__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-block-start: var(--space-3);
+  }
+
+  .pf-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-block-size: 2.75rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--line-color);
+    background: var(--bg-raised);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+  }
+
+  .pf-chip::before {
+    content: '';
+    flex: none;
+    inline-size: 0.75rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 0.1875rem solid var(--c-saffron);
+  }
+
+  .pf-cur__structure {
+    display: grid;
+    align-content: start;
+    gap: var(--space-5);
+  }
+
+  .pf-cur__structure-label {
+    color: var(--fg-muted);
+  }
+
+  .pf-steps {
+    display: grid;
+    border-block-start: var(--line) solid var(--line-strong);
+  }
+
+  .pf-step {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    gap: var(--space-4);
+    padding-block: var(--space-5);
+    border-block-end: 1px solid var(--line-color);
+  }
+
+  .pf-step__num {
+    font-family: var(--font-display);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+    color: var(--fg-muted);
+    padding-block-start: 0.2em;
+  }
+
+  .pf-step__copy {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .pf-step__text {
+    color: var(--fg-muted);
+  }
+
+  /* ---- Conversation panel --------------------------------------------- */
+  .pf-talk {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    gap: var(--space-6);
+    margin-block-start: clamp(4rem, 3rem + 4vw, 7rem);
+    padding: clamp(2rem, 1.25rem + 3.5vw, 4.5rem);
+    padding-block-end: clamp(5.5rem, 4rem + 4vw, 4.5rem);
+  }
+
+  .pf-talk__decor {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .pf-talk__slope {
+    position: absolute;
+    inset-block: auto 0;
+    inset-inline-end: -1rem;
+    block-size: 3.5rem;
+    inline-size: 9rem;
+    background: var(--c-saffron);
+    clip-path: polygon(24% 0, 100% 0, 100% 100%, 0 100%);
+  }
+
+  .pf-talk__ring {
+    position: absolute;
+    inset-block-end: 1rem;
+    inset-inline-start: clamp(2rem, 1.25rem + 3.5vw, 4.5rem);
+    inline-size: 2.25rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 0.4rem solid var(--c-saffron);
+  }
+
+  .pf-talk__copy {
+    display: grid;
+    gap: var(--space-4);
+    max-inline-size: 40rem;
+  }
+
+  .pf-talk__text {
+    color: var(--fg-muted);
+  }
+
+  .pf-talk__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  @media (max-width: 30em) {
+    .pf-talk__actions .btn {
+      inline-size: 100%;
+    }
+  }
+
+  @media (min-width: 64em) {
+    .pf-cur__grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      column-gap: clamp(3rem, 6vw, 7rem);
+    }
+
+    .pf-talk {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      padding-block-end: clamp(2rem, 1.25rem + 3.5vw, 4.5rem);
+      padding-inline-end: clamp(12rem, 18vw, 18rem);
+    }
+
+    .pf-talk__actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .pf-talk__slope {
+      inset-block: 0;
+      inset-inline-end: -6rem;
+      block-size: auto;
+      inline-size: 18rem;
+      clip-path: polygon(62.5% 0, 100% 0, 100% 100%, 0 100%);
+    }
+
+    .pf-talk__ring {
+      inset-block: 2.25rem auto;
+      inset-inline: auto clamp(9rem, 13vw, 13rem);
+      inline-size: 4rem;
+      border-width: 0.7rem;
+    }
+  }
+</style>

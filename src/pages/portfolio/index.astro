@@ -1,8 +1,116 @@
 ---
-/** STUB — to be implemented. */
+/**
+ * /portfolio/ — selected work.
+ *
+ * While no case study is published (brief §7) this is a restrained, honest
+ * "being curated" page: what will appear, how each project will be presented
+ * and how to see relevant work now. It is `noindex` (and left out of the
+ * sitemap by astro.config.mjs) until real work exists.
+ *
+ * As soon as a published entry exists in src/content/portfolio the page
+ * renders the grid instead and becomes indexable — no code changes needed.
+ */
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PageHero from '@/components/sections/PageHero.astro';
+import CtaBand from '@/components/sections/CtaBand.astro';
+import Icon from '@/components/ui/Icon.astro';
+import PortfolioGrid from '@/components/portfolio/PortfolioGrid.astro';
+import PortfolioCuration from '@/components/portfolio/PortfolioCuration.astro';
+import { getPublishedWork } from '@/components/portfolio/portfolio';
+import { ctas, site } from '@/config/site';
+import { breadcrumbSchema, webPageSchema } from '@/lib/seo/schema';
+
+const entries = await getPublishedWork();
+const hasWork = entries.length > 0;
+
+const path = '/portfolio/';
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Portfolio', path },
+];
+
+const description = hasWork
+  ? `Selected work by ${site.name}: campaigns, brand identities, event branding, social media, design and video.`
+  : `The ${site.name} portfolio is being curated: campaigns, brand identities, event branding, social, design and video. Ask us to walk you through relevant work.`;
+
+const itemList = hasWork
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: `${site.name} portfolio`,
+      numberOfItems: entries.length,
+      itemListElement: entries.map((entry, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: entry.data.title,
+        url: new URL(`/portfolio/${entry.id}/`, site.url).href,
+      })),
+    }
+  : null;
+
+const jsonLd = [
+  webPageSchema({ name: `Portfolio | ${site.name}`, description, path, type: 'CollectionPage' }),
+  breadcrumbSchema(crumbs),
+  ...(itemList ? [itemList] : []),
+];
 ---
-<BaseLayout title="Portfolio">
-  <PageHero eyebrow="Portfolio" title="Portfolio" crumbs={[{ name: 'Home', path: '/' }, { name: 'Portfolio', path: Astro.url.pathname }]} />
+
+<BaseLayout title="Portfolio" description={description} noindex={!hasWork} jsonLd={jsonLd}>
+  {
+    hasWork ? (
+      <>
+        <PageHero
+          eyebrow="Portfolio"
+          title="Selected work."
+          upper
+          lead="Campaigns, identities, event branding and creative work for the brands we partner with, each shown with the brief, the thinking and the work itself."
+          crumbs={crumbs}
+        >
+          <a class="btn btn--primary" href={ctas.startProject.href}>
+            {ctas.startProject.label}
+            <Icon name="arrow-right" size={20} />
+          </a>
+          <a class="btn btn--secondary" href="/services/">
+            Our services
+            <Icon name="arrow-up-right" size={20} />
+          </a>
+        </PageHero>
+
+        <section class="section surface-ivory" aria-labelledby="work-title">
+          <div class="container">
+            <h2 id="work-title" class="sr-only">
+              Case studies
+            </h2>
+            <PortfolioGrid entries={entries} eager={3} />
+          </div>
+        </section>
+
+        <CtaBand
+          title="Your brand could be next."
+          text="Tell us where you want your brand to go. We will show you how we would get it there."
+        />
+      </>
+    ) : (
+      <>
+        <PageHero
+          eyebrow="Portfolio"
+          title="Selected work. Coming soon."
+          upper
+          lead="We are curating campaigns, brand identities, event branding and creative work to share here, presented properly and with our clients' permission."
+          crumbs={crumbs}
+        >
+          <a class="btn btn--primary" href="/contact/" data-track="cta_click" data-track-label="portfolio_hero_ask_work">
+            Ask to see our work
+            <Icon name="arrow-right" size={20} />
+          </a>
+          <a class="btn btn--secondary" href="/services/">
+            Explore our services
+            <Icon name="arrow-up-right" size={20} />
+          </a>
+        </PageHero>
+
+        <PortfolioCuration />
+      </>
+    )
+  }
 </BaseLayout>
