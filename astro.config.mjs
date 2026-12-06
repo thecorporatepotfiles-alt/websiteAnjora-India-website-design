@@ -48,7 +48,7 @@ export default defineConfig({
       priority: 0.7,
       serialize(item) {
         const path = new URL(item.url).pathname;
-        if (path === '/') return { ...item, priority: 1.0, changefreq: 'weekly' };
+        if (path === '/') return { ...item, priority: 1.0 };
         if (path === '/services/' || path === '/contact/' || path === '/start-a-project/') {
           return { ...item, priority: 0.9 };
         }
@@ -56,6 +56,8 @@ export default defineConfig({
       },
     }),
   ],
+
+  devToolbar: { enabled: false },
 
   prefetch: {
     prefetchAll: false,

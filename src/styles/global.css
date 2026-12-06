@@ -243,17 +243,14 @@ ol[role='list'] {
   letter-spacing: 0;
 }
 
-/* Saffron emphasis inside headings on dark grounds; charcoal underline on light. */
+/* Emphasis inside headings: saffron text on charcoal; on light and saffron
+   grounds (where saffron text would fail contrast) a saffron/charcoal underline.
+   Driven by inherited surface tokens so nesting always resolves correctly. */
 .accent {
-  color: var(--c-saffron);
-}
-
-.surface-ivory .accent,
-.surface-white .accent {
-  color: inherit;
-  background-image: linear-gradient(var(--c-saffron), var(--c-saffron));
+  color: var(--accent-text);
+  background-image: linear-gradient(var(--accent), var(--accent));
   background-repeat: no-repeat;
-  background-size: 100% 0.14em;
+  background-size: 100% var(--accent-underline);
   background-position: 0 92%;
 }
 
@@ -444,11 +441,14 @@ ol[role='list'] {
   transform: translate(0.15rem, -0.15rem);
 }
 
-/* Primary — saffron on dark grounds, charcoal on light/saffron grounds. */
+/* Primary — saffron on dark grounds, charcoal on light/saffron grounds.
+   Colours come from the nearest surface's tokens. */
 .btn--primary {
   --_bg: var(--btn-bg);
   --_fg: var(--btn-fg);
   --_bd: var(--btn-bg);
+  --_fill: var(--btn-hover-bg);
+  --_fill-fg: var(--btn-hover-fg);
 }
 
 /* Secondary — outline in the current text colour. */
@@ -473,22 +473,6 @@ ol[role='list'] {
   --_bg: var(--c-charcoal);
   --_fg: var(--c-ivory);
   --_bd: var(--c-charcoal);
-  --_fill: var(--c-ivory);
-  --_fill-fg: var(--c-charcoal);
-}
-
-.surface-charcoal .btn--primary {
-  --_fill: var(--c-ivory);
-  --_fill-fg: var(--c-charcoal);
-}
-
-.surface-ivory .btn--primary,
-.surface-white .btn--primary {
-  --_fill: var(--c-saffron);
-  --_fill-fg: var(--c-charcoal);
-}
-
-.surface-saffron .btn--primary {
   --_fill: var(--c-ivory);
   --_fill-fg: var(--c-charcoal);
 }
@@ -551,11 +535,7 @@ ol[role='list'] {
   align-items: flex-start;
   font-size: var(--fs-caption);
   font-weight: var(--fw-semibold);
-  color: var(--c-error);
-}
-
-.surface-charcoal .field__error {
-  color: #ff9b8f;
+  color: var(--error-text);
 }
 
 .input,

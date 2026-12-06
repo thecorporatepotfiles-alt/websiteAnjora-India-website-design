@@ -1,0 +1,101 @@
+---
+/**
+ * <CtaBand /> — the saffron closing call to action (brief §3, Section 8).
+ * Saffron floods this one face; charcoal letters; the symbol is used without
+ * its disc (guidelines p.7).
+ */
+import Logo from '@/components/brand/Logo.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { ctas } from '@/config/site';
+
+interface Props {
+  title?: string;
+  text?: string;
+  primary?: { label: string; href: string };
+  secondary?: { label: string; href: string };
+  id?: string;
+}
+
+const {
+  title = 'Ready to make your brand matter?',
+  text = "Let's create something meaningful, build a stronger identity and take your brand further.",
+  primary = ctas.startProject,
+  secondary = ctas.talk,
+  id = 'cta',
+} = Astro.props;
+---
+
+<section class="cta-band surface-saffron" aria-labelledby={`${id}-title`}>
+  <div class="container cta-band__inner">
+    <div class="cta-band__copy">
+      <h2 id={`${id}-title`} class="t-display t-upper cta-band__title" data-reveal>{title}</h2>
+      <p class="t-lead cta-band__text" data-reveal style="--reveal-delay:120">{text}</p>
+      <div class="cluster cta-band__actions" data-reveal style="--reveal-delay:200">
+        <a class="btn btn--primary btn--lg" href={primary.href}>
+          {primary.label}
+          <Icon name="arrow-right" size={20} />
+        </a>
+        <a class="btn btn--secondary btn--lg" href={secondary.href}>
+          {secondary.label}
+          <Icon name="arrow-up-right" size={20} />
+        </a>
+      </div>
+    </div>
+    <div class="cta-band__mark" aria-hidden="true">
+      <Logo variant="symbol" tone="on-saffron" decorative />
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta-band {
+    position: relative;
+    overflow: hidden;
+    padding-block: var(--section-pad);
+  }
+
+  .cta-band__inner {
+    display: grid;
+    gap: var(--space-8);
+    align-items: center;
+  }
+
+  .cta-band__copy {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .cta-band__title {
+    max-inline-size: 14ch;
+  }
+
+  .cta-band__text {
+    max-inline-size: 36rem;
+    color: var(--fg-muted);
+  }
+
+  .cta-band__actions {
+    --cluster-gap: var(--space-3);
+    margin-block-start: var(--space-3);
+  }
+
+  .cta-band__mark {
+    justify-self: start;
+    inline-size: clamp(9rem, 22vw, 22rem);
+  }
+
+  @media (min-width: 64em) {
+    .cta-band__inner {
+      grid-template-columns: 1fr auto;
+    }
+    .cta-band__mark {
+      justify-self: end;
+    }
+  }
+
+  @media (max-width: 30em) {
+    .cta-band__actions :global(.btn) {
+      inline-size: 100%;
+    }
+  }
+</style>

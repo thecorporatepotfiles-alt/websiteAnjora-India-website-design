@@ -1,0 +1,77 @@
+---
+/**
+ * BaseLayout — every page renders through this.
+ * Head (SEO, fonts, icons) · skip link · header · <main> · footer · WhatsApp.
+ */
+import { Font } from 'astro:assets';
+import '@/styles/global.css';
+import SEO, { type SEOProps } from '@/components/seo/SEO.astro';
+import Header from '@/components/layout/Header.astro';
+import Footer from '@/components/layout/Footer.astro';
+import WhatsAppFab from '@/components/layout/WhatsAppFab.astro';
+import Analytics from '@/components/analytics/Analytics.astro';
+import { site } from '@/config/site';
+import { organizationSchema } from '@/lib/seo/schema';
+
+interface Props extends SEOProps {
+  /** Body surface. Pages start with a charcoal hero, so the header always sits on charcoal. */
+  surface?: 'ivory' | 'white' | 'charcoal';
+  /** Pre-filled WhatsApp message for the floating button on this page. */
+  whatsappMessage?: string;
+  /** Hide the floating WhatsApp button (e.g. on forms where it may cover inputs). */
+  hideWhatsApp?: boolean;
+  /** Extra class on <body>. */
+  bodyClass?: string;
+}
+
+const { surface = 'ivory', whatsappMessage, hideWhatsApp = false, bodyClass, jsonLd, ...seo } = Astro.props;
+
+const pageLd = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+const structuredData = [organizationSchema(), ...pageLd];
+---
+
+<!doctype html>
+<html lang={site.language} id="top">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content={site.themeColor} />
+    <meta name="color-scheme" content="light" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <Font cssVariable="--font-sora" preload={[{ weight: '100 800', style: 'normal' }]} />
+    <Font cssVariable="--font-manrope" />
+    <Font cssVariable="--font-devanagari" />
+
+    <SEO {...seo} jsonLd={structuredData} />
+
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <Analytics />
+    <slot name="head" />
+  </head>
+  <body class:list={[`surface-${surface}`, bodyClass]}>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    {!hideWhatsApp && <WhatsAppFab message={whatsappMessage} />}
+
+    <script>
+      import { initReveal } from '@/scripts/reveal';
+      initReveal();
+    </script>
+  </body>
+</html>
+
+<style>
+  main:focus {
+    outline: none;
+  }
+</style>

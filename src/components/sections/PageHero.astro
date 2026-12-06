@@ -1,0 +1,248 @@
+---
+/**
+ * <PageHero /> — the charcoal opening band of every inner page.
+ * Breadcrumbs · eyebrow · H1 · lead · actions slot. A saffron panel cut at
+ * the brand slope (≈32° from upright) and a gold level line give it depth.
+ */
+import Icon from '@/components/ui/Icon.astro';
+
+export interface Crumb {
+  name: string;
+  path: string;
+}
+
+interface Props {
+  eyebrow?: string;
+  title: string;
+  lead?: string;
+  crumbs?: Crumb[];
+  /** Uppercase display title (as in the brief's headings). */
+  upper?: boolean;
+  /** Visual size of the H1. */
+  size?: 'display' | 'h1';
+  /** Show the decorative slope panel and sun ring. */
+  decor?: boolean;
+  class?: string;
+}
+
+const { eyebrow, title, lead, crumbs = [], upper = false, size = 'h1', decor = true, class: className } = Astro.props;
+---
+
+<section class:list={['page-hero surface-charcoal', className]} aria-labelledby="page-title">
+  {
+    decor && (
+      <div class="page-hero__decor" aria-hidden="true">
+        <span class="page-hero__slope" />
+        <span class="page-hero__ring" />
+        <span class="page-hero__grid" />
+      </div>
+    )
+  }
+
+  <div class="container page-hero__inner">
+    {
+      crumbs.length > 0 && (
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <ol role="list">
+            {crumbs.map((c, i) => (
+              <li>
+                {i < crumbs.length - 1 ? (
+                  <>
+                    <a href={c.path}>{c.name}</a>
+                    <Icon name="chevron-right" size={14} />
+                  </>
+                ) : (
+                  <span aria-current="page">{c.name}</span>
+                )}
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )
+    }
+
+    <div class="page-hero__content">
+      {eyebrow && <p class="eyebrow eyebrow--ring page-hero__eyebrow">{eyebrow}</p>}
+      <h1 id="page-title" class:list={[`t-${size}`, { 't-upper': upper }, 'page-hero__title']}>
+        <slot name="title">{title}</slot>
+      </h1>
+      {lead && <p class="t-lead page-hero__lead">{lead}</p>}
+      {
+        Astro.slots.has('default') && (
+          <div class="page-hero__actions">
+            <slot />
+          </div>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .page-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding-block: calc(var(--header-h) + clamp(2.5rem, 1rem + 6vw, 6rem)) clamp(3.5rem, 2rem + 6vw, 7rem);
+    background:
+      radial-gradient(60rem 40rem at 85% 0%, rgb(229 138 36 / 0.12), transparent 60%),
+      var(--c-charcoal);
+  }
+
+  .page-hero__inner {
+    position: relative;
+    z-index: 1;
+  }
+
+  .page-hero__content {
+    display: grid;
+    gap: var(--space-5);
+    max-inline-size: 58rem;
+  }
+
+  .page-hero__title {
+    max-inline-size: 20ch;
+    animation: hero-rise var(--dur-3) var(--ease-out) both;
+  }
+
+  .page-hero__title.t-upper {
+    max-inline-size: 18ch;
+  }
+
+  .page-hero__eyebrow {
+    animation: hero-rise var(--dur-2) var(--ease-out) both;
+  }
+
+  .page-hero__lead {
+    max-inline-size: 42rem;
+    animation: hero-rise var(--dur-3) var(--ease-out) 0.12s both;
+  }
+
+  .page-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-block-start: var(--space-2);
+    animation: hero-rise var(--dur-3) var(--ease-out) 0.2s both;
+  }
+
+  @keyframes hero-rise {
+    from {
+      opacity: 0;
+      transform: translateY(1.25rem);
+    }
+  }
+
+  /* ---- Breadcrumbs ----------------------------------------------------- */
+  .breadcrumbs {
+    margin-block-end: var(--space-6);
+  }
+
+  .breadcrumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: var(--fs-caption);
+    font-weight: var(--fw-semibold);
+    color: var(--c-grey);
+  }
+
+  .breadcrumbs li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .breadcrumbs a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2rem;
+    text-decoration: none;
+    color: var(--c-grey);
+  }
+
+  .breadcrumbs a:hover {
+    color: var(--c-ivory);
+  }
+
+  .breadcrumbs [aria-current='page'] {
+    color: var(--c-ivory);
+  }
+
+  /* ---- Decor ----------------------------------------------------------- */
+  .page-hero__decor {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* A saffron panel cut at the A's slope, off the right edge. */
+  .page-hero__slope {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: -12rem;
+    inline-size: 26rem;
+    background: var(--c-saffron);
+    clip-path: polygon(62.5% 0, 100% 0, 100% 100%, 0 100%);
+    opacity: 0.95;
+    transform-origin: bottom;
+    animation: slope-in var(--dur-3) var(--ease-out) 0.1s both;
+  }
+
+  .page-hero__ring {
+    position: absolute;
+    inset-block-start: calc(var(--header-h) + 2rem);
+    inset-inline-end: clamp(6rem, 18vw, 22rem);
+    inline-size: clamp(5rem, 9vw, 9rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: clamp(0.9rem, 1.6vw, 1.6rem) solid var(--c-saffron);
+    opacity: 0.9;
+    animation: ring-in var(--dur-3) var(--ease-out) 0.25s both;
+  }
+
+  .page-hero__grid {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    block-size: 1px;
+    background: linear-gradient(90deg, transparent, rgb(196 154 85 / 0.55) 30%, rgb(196 154 85 / 0.55) 70%, transparent);
+  }
+
+  @keyframes slope-in {
+    from {
+      transform: translateY(100%);
+    }
+  }
+
+  @keyframes ring-in {
+    from {
+      opacity: 0;
+      transform: translateY(1.5rem) scale(0.6);
+    }
+  }
+
+  /* Mobile: keep the slope in the bottom-right corner, clear of the text. */
+  @media (max-width: 47.99em) {
+    .page-hero {
+      padding-block-end: 6.5rem;
+    }
+    .page-hero__slope {
+      inset-block: auto 0;
+      inset-inline-end: -1.5rem;
+      block-size: 4.25rem;
+      inline-size: 11rem;
+      clip-path: polygon(24% 0, 100% 0, 100% 100%, 0 100%);
+    }
+    .page-hero__ring {
+      inset-inline-end: auto;
+      inset-inline-start: var(--gutter);
+      inset-block-start: auto;
+      inset-block-end: 1.25rem;
+      inline-size: 2.75rem;
+      border-width: 0.5rem;
+    }
+  }
+</style>

@@ -1,0 +1,8 @@
+---
+/** STUB — to be implemented. */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/sections/PageHero.astro';
+---
+<BaseLayout title="Thank you">
+  <PageHero eyebrow="Message received" title="Thank you" crumbs={[{ name: 'Home', path: '/' }, { name: 'Thank you', path: Astro.url.pathname }]} />
+</BaseLayout>

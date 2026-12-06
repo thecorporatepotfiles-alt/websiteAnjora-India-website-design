@@ -1,0 +1,289 @@
+---
+import { getCollection } from 'astro:content';
+import Logo from '@/components/brand/Logo.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { ctas, legalNav, primaryNav, site } from '@/config/site';
+import { mailtoUrl, telUrl, whatsappUrl } from '@/lib/contact';
+
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer surface-charcoal" aria-labelledby="footer-heading">
+  <h2 id="footer-heading" class="sr-only">Site footer</h2>
+
+  <div class="container site-footer__lead">
+    <p class="site-footer__statement t-h2">
+      Let's make your brand <span class="accent">matter.</span>
+    </p>
+    <div class="cluster site-footer__lead-actions">
+      <a class="btn btn--primary" href={ctas.startProject.href}>
+        {ctas.startProject.label}
+        <Icon name="arrow-right" size={18} />
+      </a>
+      <a class="btn btn--secondary" href={whatsappUrl()} target="_blank" rel="noopener" data-track="whatsapp_click">
+        <Icon name="whatsapp" size={18} />
+        Chat on WhatsApp
+      </a>
+    </div>
+  </div>
+
+  <div class="container site-footer__grid">
+    <div class="site-footer__col">
+      <p class="site-footer__heading">Explore</p>
+      <ul role="list">
+        {
+          primaryNav.map((item) => (
+            <li>
+              <a href={item.href}>{item.label}</a>
+            </li>
+          ))
+        }
+        <li><a href={ctas.startProject.href}>Start a Project</a></li>
+      </ul>
+    </div>
+
+    <div class="site-footer__col site-footer__col--services">
+      <p class="site-footer__heading">Services</p>
+      <ul role="list" class="site-footer__services">
+        {
+          services.map((s) => (
+            <li>
+              <a href={`/services/${s.id}/`}>{s.data.shortTitle}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="site-footer__col">
+      <p class="site-footer__heading">Contact</p>
+      <ul role="list" class="site-footer__contact">
+        <li>
+          <a href={mailtoUrl()} data-track="email_click"><Icon name="mail" size={18} />{site.contact.email}</a>
+        </li>
+        <li>
+          <a href={telUrl()} data-track="phone_click"><Icon name="phone" size={18} />{site.contact.phoneDisplay}</a>
+        </li>
+        <li>
+          <a href={whatsappUrl()} target="_blank" rel="noopener" data-track="whatsapp_click">
+            <Icon name="whatsapp" size={18} />WhatsApp us
+          </a>
+        </li>
+        <li class="site-footer__plain"><Icon name="map-pin" size={18} />{site.contact.location}</li>
+      </ul>
+
+      <p class="site-footer__heading site-footer__heading--follow">Follow</p>
+      <ul role="list" class="site-footer__social">
+        {
+          site.social.map((s) => (
+            <li>
+              <a href={s.url} target="_blank" rel="noopener me" aria-label={`${s.label} (opens in a new tab)`}>
+                <Icon name={s.id} size={20} />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+
+  <div class="container site-footer__base">
+    <a href="/" class="site-footer__logo" aria-label={`${site.name}, home`}>
+      <Logo variant="primary" tone="reversed" decorative />
+    </a>
+    <p class="tagline site-footer__tagline">Built to make brands matter.</p>
+    <div class="site-footer__legal">
+      <p>© {year} {site.legalName}. All rights reserved.</p>
+      <ul role="list" class="cluster">
+        {
+          legalNav.map((l) => (
+            <li>
+              <a href={l.href}>{l.label}</a>
+            </li>
+          ))
+        }
+        <li><a href="/sitemap-index.xml">Sitemap</a></li>
+      </ul>
+      <a href="#top" class="site-footer__top">
+        Back to top <Icon name="arrow-up" size={18} />
+      </a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    position: relative;
+    padding-block: var(--section-pad-sm) var(--space-6);
+    overflow: hidden;
+  }
+
+  /* A faint gold level line marks the top edge — fine detail on charcoal. */
+  .site-footer::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    block-size: 1px;
+    background: linear-gradient(90deg, transparent, rgb(196 154 85 / 0.5), transparent);
+  }
+
+  .site-footer__lead {
+    display: grid;
+    gap: var(--space-6);
+    padding-block-end: var(--space-8);
+    border-block-end: 1px solid var(--line-color);
+  }
+
+  .site-footer__statement {
+    max-inline-size: 16ch;
+  }
+
+  .site-footer__grid {
+    display: grid;
+    gap: var(--space-7);
+    padding-block: var(--space-8);
+  }
+
+  .site-footer__heading {
+    margin-block-end: var(--space-4);
+    font-size: var(--fs-eyebrow);
+    font-weight: var(--fw-semibold);
+    letter-spacing: var(--ls-eyebrow);
+    text-transform: uppercase;
+    color: var(--c-gold);
+  }
+
+  .site-footer__heading--follow {
+    margin-block-start: var(--space-6);
+  }
+
+  .site-footer__col ul {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .site-footer__col a,
+  .site-footer__plain {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-block-size: 2.5rem;
+    font-size: var(--fs-small);
+    font-weight: var(--fw-medium);
+    text-decoration: none;
+    color: var(--c-ivory);
+    opacity: 0.86;
+    transition:
+      opacity var(--dur-micro) var(--ease-out),
+      color var(--dur-micro) var(--ease-out);
+  }
+
+  .site-footer__col a:hover {
+    opacity: 1;
+    color: var(--c-saffron);
+  }
+
+  .site-footer__contact :global(.icon),
+  .site-footer__plain :global(.icon) {
+    color: var(--c-grey);
+  }
+
+  .site-footer__contact a {
+    overflow-wrap: anywhere;
+  }
+
+  .site-footer__social {
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: var(--space-2) !important;
+  }
+
+  .site-footer__social a {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border: 1px solid var(--line-color);
+    opacity: 1;
+  }
+
+  .site-footer__social a:hover {
+    border-color: var(--c-saffron);
+  }
+
+  .site-footer__base {
+    display: grid;
+    gap: var(--space-5);
+    padding-block-start: var(--space-7);
+    border-block-start: 1px solid var(--line-color);
+  }
+
+  .site-footer__logo {
+    display: block;
+    inline-size: 22rem;
+    max-inline-size: 100%;
+  }
+
+  .site-footer__tagline {
+    color: var(--c-grey);
+  }
+
+  .site-footer__legal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-6);
+    padding-block-start: var(--space-5);
+    font-size: var(--fs-caption);
+    color: var(--c-grey);
+  }
+
+  .site-footer__legal a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    text-decoration: none;
+    color: var(--c-grey);
+  }
+
+  .site-footer__legal a:hover {
+    color: var(--c-ivory);
+  }
+
+  .site-footer__top {
+    gap: 0.5rem;
+    margin-inline-start: auto;
+  }
+
+  @media (min-width: 48em) {
+    .site-footer__grid {
+      grid-template-columns: 1fr 1.6fr 1.4fr;
+    }
+
+    .site-footer__services {
+      grid-template-columns: 1fr 1fr;
+      column-gap: var(--space-5);
+    }
+  }
+
+  @media (min-width: 64em) {
+    .site-footer__lead {
+      grid-template-columns: 1fr auto;
+      align-items: end;
+    }
+
+    .site-footer__base {
+      grid-template-columns: auto 1fr;
+      align-items: end;
+    }
+
+    .site-footer__tagline {
+      justify-self: end;
+    }
+
+    .site-footer__legal {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

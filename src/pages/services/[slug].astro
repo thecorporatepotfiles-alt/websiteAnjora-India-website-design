@@ -1,0 +1,17 @@
+---
+/** STUB — to be implemented. */
+import { getCollection, type CollectionEntry } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/sections/PageHero.astro';
+
+export async function getStaticPaths() {
+  const services = await getCollection('services');
+  return services.map((service) => ({ params: { slug: service.id }, props: { service } }));
+}
+interface Props { service: CollectionEntry<'services'> }
+const { service } = Astro.props;
+---
+<BaseLayout fullTitle={service.data.seo.title} description={service.data.seo.description}>
+  <PageHero eyebrow="Services" title={service.data.title} lead={service.data.intro}
+    crumbs={[{ name: 'Home', path: '/' }, { name: 'Services', path: '/services/' }, { name: service.data.title, path: Astro.url.pathname }]} />
+</BaseLayout>

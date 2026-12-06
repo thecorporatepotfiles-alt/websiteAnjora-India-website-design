@@ -1,0 +1,89 @@
+---
+/**
+ * <SectionHeader eyebrow="…" title="…" lead="…" />
+ * Use the `title` slot instead of the prop to include markup such as
+ * <span class="accent">…</span>.
+ */
+interface Props {
+  eyebrow?: string;
+  title?: string;
+  lead?: string;
+  level?: 'h1' | 'h2' | 'h3';
+  size?: 'display' | 'h1' | 'h2' | 'h3';
+  align?: 'start' | 'center';
+  upper?: boolean;
+  /** Draw the level line under the eyebrow (guidelines p.10). */
+  rule?: boolean;
+  id?: string;
+  class?: string;
+  reveal?: boolean;
+}
+
+const {
+  eyebrow,
+  title,
+  lead,
+  level = 'h2',
+  size = 'h2',
+  align = 'start',
+  upper = false,
+  rule = false,
+  id,
+  class: className,
+  reveal = true,
+} = Astro.props;
+const Tag = level;
+---
+
+<header class:list={['section-header', `section-header--${align}`, className]}>
+  {
+    eyebrow && (
+      <p class="eyebrow eyebrow--ring" data-reveal={reveal ? 'fade' : undefined}>
+        {eyebrow}
+      </p>
+    )
+  }
+  {rule && <hr class="level-line section-header__rule" data-reveal={reveal ? 'line' : undefined} />}
+  <Tag id={id} class:list={[`t-${size}`, { 't-upper': upper }, 'section-header__title']} data-reveal={reveal ? '' : undefined}>
+    <slot name="title">{title}</slot>
+  </Tag>
+  {
+    lead && (
+      <p class="t-lead section-header__lead" data-reveal={reveal ? '' : undefined} style="--reveal-delay:120">
+        {lead}
+      </p>
+    )
+  }
+  <slot />
+</header>
+
+<style>
+  .section-header {
+    display: grid;
+    gap: var(--space-4);
+    max-inline-size: 52rem;
+  }
+
+  .section-header--center {
+    justify-items: center;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .section-header__rule {
+    max-inline-size: 4rem;
+    color: var(--fg);
+  }
+
+  .section-header__title {
+    max-inline-size: 22ch;
+  }
+
+  .section-header__title.t-upper {
+    max-inline-size: 18ch;
+  }
+
+  .section-header__lead {
+    max-inline-size: 40rem;
+  }
+</style>

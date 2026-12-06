@@ -135,6 +135,11 @@
   --focus: var(--c-charcoal);
   --btn-bg: var(--c-charcoal);
   --btn-fg: var(--c-ivory);
+  --btn-hover-bg: var(--c-saffron);
+  --btn-hover-fg: var(--c-charcoal);
+  --accent-text: inherit; /* saffron text fails contrast on light grounds… */
+  --accent-underline: 0.14em; /* …so emphasis becomes a saffron underline */
+  --error-text: var(--c-error);
 }
 
 .surface-white {
@@ -150,6 +155,11 @@
   --focus: var(--c-charcoal);
   --btn-bg: var(--c-charcoal);
   --btn-fg: var(--c-ivory);
+  --btn-hover-bg: var(--c-saffron);
+  --btn-hover-fg: var(--c-charcoal);
+  --accent-text: inherit;
+  --accent-underline: 0.14em;
+  --error-text: var(--c-error);
 }
 
 .surface-charcoal {
@@ -165,6 +175,11 @@
   --focus: var(--c-saffron);
   --btn-bg: var(--c-saffron);
   --btn-fg: var(--c-charcoal);
+  --btn-hover-bg: var(--c-ivory);
+  --btn-hover-fg: var(--c-charcoal);
+  --accent-text: var(--c-saffron);
+  --accent-underline: 0;
+  --error-text: #ff9b8f;
 }
 
 .surface-saffron {
@@ -180,6 +195,11 @@
   --focus: var(--c-charcoal);
   --btn-bg: var(--c-charcoal);
   --btn-fg: var(--c-ivory);
+  --btn-hover-bg: var(--c-ivory);
+  --btn-hover-fg: var(--c-charcoal);
+  --accent-text: inherit;
+  --accent-underline: 0.14em;
+  --error-text: var(--c-charcoal);
 }
 
 .surface-ivory,

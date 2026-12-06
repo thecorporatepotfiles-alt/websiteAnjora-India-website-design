@@ -1,0 +1,28 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Hero from '@/components/home/Hero.astro';
+import AboutIntro from '@/components/home/AboutIntro.astro';
+import ServicesShowcase from '@/components/home/ServicesShowcase.astro';
+import WhyAnjora from '@/components/home/WhyAnjora.astro';
+import Philosophy from '@/components/home/Philosophy.astro';
+import Approach from '@/components/home/Approach.astro';
+import PortfolioTeaser from '@/components/home/PortfolioTeaser.astro';
+import CtaBand from '@/components/sections/CtaBand.astro';
+import { site } from '@/config/site';
+import { websiteSchema } from '@/lib/seo/schema';
+---
+
+<BaseLayout
+  fullTitle={`${site.name} | Marketing, Advertising, Branding & Creative Company`}
+  description="ANJORA INDIA helps businesses build visibility, connect with audiences and grow with confidence through strategic marketing, advertising, content, design and brand identity."
+  jsonLd={websiteSchema()}
+>
+  <Hero />
+  <AboutIntro />
+  <ServicesShowcase />
+  <WhyAnjora />
+  <Philosophy />
+  <Approach />
+  <PortfolioTeaser />
+  <CtaBand />
+</BaseLayout>

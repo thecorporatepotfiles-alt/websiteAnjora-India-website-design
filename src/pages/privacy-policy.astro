@@ -1,0 +1,8 @@
+---
+/** STUB — to be implemented. */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/sections/PageHero.astro';
+---
+<BaseLayout title="Privacy Policy">
+  <PageHero eyebrow="Legal" title="Privacy Policy" crumbs={[{ name: 'Home', path: '/' }, { name: 'Privacy Policy', path: Astro.url.pathname }]} />
+</BaseLayout>

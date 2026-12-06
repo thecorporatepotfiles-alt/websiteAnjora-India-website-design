@@ -1,0 +1,86 @@
+---
+/** Floating WhatsApp button — click-to-chat with a pre-filled greeting. */
+import Icon from '@/components/ui/Icon.astro';
+import { whatsappUrl } from '@/lib/contact';
+
+interface Props {
+  message?: string;
+}
+const { message } = Astro.props;
+---
+
+<a
+  class="wa-fab"
+  href={whatsappUrl(message)}
+  target="_blank"
+  rel="noopener"
+  aria-label="Chat with ANJORA INDIA on WhatsApp (opens in a new tab)"
+  data-track="whatsapp_click"
+  data-wa-fab
+>
+  <Icon name="whatsapp" size={26} />
+  <span class="wa-fab__label" aria-hidden="true">Chat with us</span>
+</a>
+
+<style>
+  .wa-fab {
+    position: fixed;
+    inset-inline-end: max(1rem, env(safe-area-inset-right));
+    inset-block-end: max(1rem, env(safe-area-inset-bottom));
+    z-index: var(--z-fab);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    block-size: 3.5rem;
+    min-inline-size: 3.5rem;
+    padding-inline: 0.9375rem;
+    border-radius: var(--radius-pill);
+    background: var(--c-charcoal);
+    color: var(--c-ivory);
+    border: 2px solid var(--c-saffron);
+    box-shadow: 0 0.75rem 2rem -0.5rem rgb(23 25 31 / 0.45);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: var(--fw-bold);
+    transition:
+      transform var(--dur-1) var(--ease-out),
+      opacity var(--dur-1) var(--ease-out),
+      background-color var(--dur-micro) var(--ease-out);
+    animation: fab-rise var(--dur-3) var(--ease-out) 1.2s both;
+  }
+
+  .wa-fab:hover {
+    background: var(--c-charcoal-3);
+  }
+
+  .wa-fab__label {
+    display: none;
+  }
+
+  @media (hover: hover) and (min-width: 64em) {
+    .wa-fab__label {
+      display: inline;
+      max-inline-size: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      transition: max-inline-size var(--dur-2) var(--ease-out);
+    }
+    .wa-fab:hover .wa-fab__label,
+    .wa-fab:focus-visible .wa-fab__label {
+      max-inline-size: 8rem;
+    }
+  }
+
+  :global(html[data-fab='hidden']) .wa-fab {
+    opacity: 0;
+    transform: translateY(1rem);
+    pointer-events: none;
+  }
+
+  @keyframes fab-rise {
+    from {
+      opacity: 0;
+      transform: translateY(1rem);
+    }
+  }
+</style>
