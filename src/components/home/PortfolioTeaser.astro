@@ -1,8 +1,189 @@
 ---
-/** STUB — to be implemented. */
+/**
+ * Home · Portfolio teaser (brief §3 and §7).
+ *
+ * Honest and restrained while the portfolio is being curated: one statement,
+ * one paragraph and two real actions, with the kinds of work to come set on
+ * a level line. Once published case studies are marked `featured: true`, up
+ * to three of them are shown here instead — no code changes needed.
+ */
+import Icon from '@/components/ui/Icon.astro';
+import PortfolioGrid from '@/components/portfolio/PortfolioGrid.astro';
+import { getFeaturedWork, portfolioCategories, portfolioCategoryKeys } from '@/components/portfolio/portfolio';
+
+const featured = await getFeaturedWork(3);
+const hasWork = featured.length > 0;
 ---
-<section class="section surface-ivory" id="portfolio" aria-labelledby="portfolio-title">
+
+<section class="section surface-ivory pf-teaser" id="portfolio" aria-labelledby="portfolio-title">
   <div class="container">
-    <h2 id="portfolio-title" class="t-h2">Portfolio</h2>
+    <div class="pf-teaser__head">
+      <div class="pf-teaser__title-wrap">
+        <p class="eyebrow eyebrow--ring" data-reveal="fade">Portfolio</p>
+        <h2 id="portfolio-title" class="t-h2 t-upper pf-teaser__title" data-reveal>
+          {
+            hasWork ? (
+              <>
+                Work worth <span class="accent">showing.</span>
+              </>
+            ) : (
+              <>
+                Work worth showing, <span class="accent">curated</span> with care.
+              </>
+            )
+          }
+        </h2>
+      </div>
+
+      <div class="pf-teaser__aside">
+        <p class="pf-teaser__text" data-reveal style="--reveal-delay:100">
+          {
+            hasWork
+              ? 'A selection of recent work: the brief, the thinking and what we made.'
+              : 'Our portfolio is being curated, and we will only publish work we can show properly and with our clients’ permission. In the meantime, we are happy to walk you through work relevant to your brand in a conversation.'
+          }
+        </p>
+        <div class="pf-teaser__actions" data-reveal style="--reveal-delay:180">
+          <a class="btn btn--primary" href="/portfolio/">
+            Visit the portfolio
+            <Icon name="arrow-right" size={20} />
+          </a>
+          {
+            !hasWork && (
+              <a class="btn btn--secondary" href="/contact/" data-track="cta_click" data-track-label="home_ask_work">
+                Ask to see our work
+                <Icon name="arrow-up-right" size={20} />
+              </a>
+            )
+          }
+        </div>
+      </div>
+    </div>
+
+    {
+      hasWork ? (
+        <PortfolioGrid entries={featured} class="pf-teaser__grid" />
+      ) : (
+        <div class="pf-teaser__kinds">
+          <hr class="level-line pf-teaser__line" data-reveal="line" />
+          <ul role="list" class="pf-teaser__list" aria-label="Kinds of work in the portfolio" data-reveal-stagger="60">
+            {portfolioCategoryKeys.map((key) => (
+              <li class="tagline" data-reveal="fade">
+                {portfolioCategories[key].label}
+              </li>
+            ))}
+          </ul>
+          <span class="pf-teaser__ring" aria-hidden="true" data-reveal />
+        </div>
+      )
+    }
   </div>
 </section>
+
+<style>
+  .pf-teaser__head {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .pf-teaser__title-wrap {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .pf-teaser__title {
+    max-inline-size: 16ch;
+  }
+
+  .pf-teaser__aside {
+    display: grid;
+    align-content: end;
+    gap: var(--space-5);
+  }
+
+  .pf-teaser__text {
+    max-inline-size: 34rem;
+    font-size: var(--fs-lead);
+    line-height: 1.55;
+    color: var(--fg-muted);
+  }
+
+  .pf-teaser__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  @media (max-width: 30em) {
+    .pf-teaser__actions .btn {
+      inline-size: 100%;
+    }
+  }
+
+  /* ---- Kinds of work, on one level line -------------------------------- */
+  .pf-teaser__kinds {
+    position: relative;
+    margin-block-start: clamp(3rem, 2rem + 4vw, 5.5rem);
+    padding-inline-end: 3.5rem;
+  }
+
+  .pf-teaser__line {
+    color: var(--fg);
+  }
+
+  .pf-teaser__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3) var(--space-4);
+    padding-block-start: var(--space-5);
+    color: var(--fg-muted);
+  }
+
+  .pf-teaser__list li {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  @media (min-width: 48em) {
+    .pf-teaser__list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3) 0;
+    }
+
+    /* A soft-grey dot between kinds (never saffron text on ivory). */
+    .pf-teaser__list li:not(:last-child)::after {
+      content: '';
+      inline-size: 0.3125rem;
+      aspect-ratio: 1;
+      margin-inline: var(--space-4);
+      border-radius: 50%;
+      background: var(--c-grey);
+    }
+  }
+
+  /* The sun ring closes the line. */
+  .pf-teaser__ring {
+    position: absolute;
+    inset-block-start: calc(var(--line) / 2);
+    inset-inline-end: 0;
+    inline-size: 2.5rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 0.45rem solid var(--c-saffron);
+    background: var(--bg);
+    translate: 0 -50%;
+  }
+
+  .pf-teaser__grid {
+    margin-block-start: clamp(3rem, 2rem + 4vw, 5rem);
+  }
+
+  @media (min-width: 64em) {
+    .pf-teaser__head {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: end;
+      column-gap: clamp(3rem, 6vw, 6rem);
+    }
+  }
+</style>

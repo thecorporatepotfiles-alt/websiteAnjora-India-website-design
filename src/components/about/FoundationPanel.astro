@@ -1,0 +1,124 @@
+---
+/**
+ * <FoundationPanel /> — a typographic brand graphic: what brands that matter
+ * are built on (strategy, creativity, consistency), each word sitting on a
+ * fine gold rule, closed by a 2px level line and the tagline.
+ * A charcoal panel with its top-left corner cut at the brand slope (≈32°
+ * from upright, the angle of the A) and a saffron sun ring at its edge.
+ * Decorative copy is real text, so it is read by assistive tech as a list.
+ */
+import { site } from '@/config/site';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+const words = ['Strategy', 'Creativity', 'Consistency'];
+---
+
+<figure class:list={['fp surface-charcoal', className]} data-reveal="fade">
+  <figcaption class="tagline fp__label">What we build on</figcaption>
+  <ol role="list" class="fp__list" data-reveal-stagger="120">
+    {
+      words.map((word, i) => (
+        <li class="fp__item" data-reveal>
+          <span class="fp__num" aria-hidden="true">
+            {String(i + 1).padStart(2, '0')}
+          </span>
+          <span class="fp__word">{word}</span>
+          {i < words.length - 1 && (
+            <span class="fp__plus" aria-hidden="true">
+              +
+            </span>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+  <hr class="level-line fp__level" data-reveal="line" style="--reveal-delay:420" />
+  <p class="tagline fp__tagline" data-reveal="fade" style="--reveal-delay:560">{site.tagline}</p>
+</figure>
+
+<style>
+  .fp {
+    --cut: clamp(4.5rem, 3rem + 4vw, 7.5rem);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    align-content: end;
+    gap: var(--space-5);
+    min-block-size: 100%;
+    padding: calc(var(--cut) + var(--space-4)) clamp(1.5rem, 1rem + 2.5vw, 3rem) clamp(1.75rem, 1rem + 2.5vw, 3rem);
+    /* Top-left corner cut at the slope: rise of --cut, run of --cut × tan(32°). */
+    clip-path: polygon(calc(var(--cut) * 0.6249) 0, 100% 0, 100% 100%, 0 100%, 0 var(--cut));
+    background:
+      radial-gradient(28rem 22rem at 100% 0%, rgb(229 138 36 / 0.14), transparent 70%),
+      var(--c-charcoal);
+  }
+
+  /* The saffron sun ring, cropped by the panel's top-right corner. */
+  .fp::before {
+    content: '';
+    position: absolute;
+    inset-block-start: clamp(-3.5rem, -2rem - 2vw, -2rem);
+    inset-inline-end: clamp(-3.5rem, -2rem - 2vw, -2rem);
+    z-index: -1;
+    inline-size: clamp(8rem, 6rem + 6vw, 12.5rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    /* Ring weight follows the O: about a fifth of its diameter. */
+    border: clamp(1.4rem, 1rem + 1.2vw, 2.3rem) solid var(--c-saffron);
+  }
+
+  .fp__label {
+    color: var(--c-gold);
+  }
+
+  .fp__list {
+    display: grid;
+  }
+
+  .fp__item {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: var(--space-3);
+    padding-block: var(--space-4) var(--space-3);
+    border-block-end: 1px solid rgb(196 154 85 / 0.45);
+  }
+
+  .fp__num {
+    font-size: var(--fs-caption);
+    font-weight: var(--fw-semibold);
+    color: var(--c-grey);
+  }
+
+  .fp__word {
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 1.2rem + 2.2vw, 3rem);
+    font-weight: var(--fw-semibold);
+    line-height: 1.05;
+    letter-spacing: var(--ls-display);
+    color: var(--c-ivory);
+  }
+
+  .fp__plus {
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+    font-weight: var(--fw-semibold);
+    line-height: 1;
+    color: var(--c-saffron);
+  }
+
+  .fp__level {
+    margin-block-start: var(--space-2);
+    color: var(--c-ivory);
+  }
+
+  .fp__tagline {
+    color: var(--c-grey);
+    font-size: 0.6875rem;
+  }
+</style>

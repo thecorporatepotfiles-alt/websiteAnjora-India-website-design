@@ -1,0 +1,387 @@
+---
+/**
+ * /portfolio/<slug>/ — one page per published case study in
+ * src/content/portfolio (none yet, so no pages are generated).
+ * Hero · project facts (client, year, kind of work, services) · cover ·
+ * the case study (Markdown body) · previous / next · call to action.
+ */
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/sections/PageHero.astro';
+import CtaBand from '@/components/sections/CtaBand.astro';
+import Icon from '@/components/ui/Icon.astro';
+import {
+  getPublishedWork,
+  portfolioCategories,
+  portfolioHref,
+  resolveServices,
+  type PortfolioEntry,
+} from '@/components/portfolio/portfolio';
+import { serviceHref } from '@/components/services/service-utils';
+import { site } from '@/config/site';
+import { ORG_ID, breadcrumbSchema } from '@/lib/seo/schema';
+
+export async function getStaticPaths() {
+  const entries = await getPublishedWork();
+  return entries.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: {
+      entry,
+      prev: entries[i - 1] ?? null,
+      next: entries[i + 1] ?? null,
+    },
+  }));
+}
+
+interface Props {
+  entry: PortfolioEntry;
+  prev: PortfolioEntry | null;
+  next: PortfolioEntry | null;
+}
+
+const { entry, prev, next } = Astro.props;
+const { id, data } = entry;
+const { Content } = await render(entry);
+const services = await resolveServices(data.services);
+const category = portfolioCategories[data.category];
+
+const path = portfolioHref(id);
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Portfolio', path: '/portfolio/' },
+  { name: data.title, path },
+];
+
+const creativeWork = {
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  name: data.title,
+  description: data.summary,
+  url: new URL(path, site.url).href,
+  dateCreated: String(data.year),
+  genre: category.singular,
+  creator: { '@id': ORG_ID },
+  ...(data.cover ? { image: new URL(data.cover.src, site.url).href } : {}),
+};
+---
+
+<BaseLayout
+  title={`${data.title} · ${data.client}`}
+  description={data.summary}
+  type="article"
+  jsonLd={[creativeWork, breadcrumbSchema(crumbs)]}
+>
+  <PageHero eyebrow={category.singular} title={data.title} lead={data.summary} crumbs={crumbs} />
+
+  <article class="cs surface-ivory" aria-labelledby="cs-facts-title">
+    <div class="container">
+      <section class="cs-facts" aria-labelledby="cs-facts-title">
+        <h2 id="cs-facts-title" class="sr-only">Project facts</h2>
+        <dl class="cs-facts__list">
+          <div class="cs-facts__item">
+            <dt>Client</dt>
+            <dd>{data.client}</dd>
+          </div>
+          <div class="cs-facts__item">
+            <dt>Year</dt>
+            <dd>{data.year}</dd>
+          </div>
+          <div class="cs-facts__item">
+            <dt>Work</dt>
+            <dd>{category.singular}</dd>
+          </div>
+          {
+            services.length > 0 && (
+              <div class="cs-facts__item cs-facts__item--services">
+                <dt>Services</dt>
+                <dd>
+                  <ul role="list" class="cs-facts__services">
+                    {services.map((service) => (
+                      <li>
+                        <a class="link" href={serviceHref(service.id)}>
+                          {service.data.shortTitle}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            )
+          }
+        </dl>
+      </section>
+
+      {
+        data.cover && (
+          <figure class="cs-cover" data-reveal>
+            <Image
+              src={data.cover}
+              alt={data.coverAlt ?? ''}
+              widths={[640, 960, 1280, 1600, 2000]}
+              sizes="(min-width: 90em) 1320px, 92vw"
+              loading="eager"
+              fetchpriority="high"
+            />
+          </figure>
+        )
+      }
+
+      <div class="cs-prose" data-reveal>
+        <Content />
+      </div>
+    </div>
+  </article>
+
+  <nav class="cs-nav surface-white" aria-label="More work">
+    <div class="container cs-nav__inner">
+      {
+        prev ? (
+          <a class="cs-nav__link cs-nav__link--prev" href={portfolioHref(prev.id)} rel="prev">
+            <span class="cs-nav__label">
+              <Icon name="arrow-left" size={18} />
+              Previous project
+            </span>
+            <span class="cs-nav__title">{prev.data.title}</span>
+          </a>
+        ) : (
+          <a class="cs-nav__link cs-nav__link--prev" href="/portfolio/">
+            <span class="cs-nav__label">
+              <Icon name="arrow-left" size={18} />
+              Portfolio
+            </span>
+            <span class="cs-nav__title">All work</span>
+          </a>
+        )
+      }
+      {
+        next ? (
+          <a class="cs-nav__link cs-nav__link--next" href={portfolioHref(next.id)} rel="next">
+            <span class="cs-nav__label">
+              Next project
+              <Icon name="arrow-right" size={18} />
+            </span>
+            <span class="cs-nav__title">{next.data.title}</span>
+          </a>
+        ) : (
+          <a class="cs-nav__link cs-nav__link--next" href="/portfolio/">
+            <span class="cs-nav__label">
+              Portfolio
+              <Icon name="arrow-right" size={18} />
+            </span>
+            <span class="cs-nav__title">All work</span>
+          </a>
+        )
+      }
+    </div>
+  </nav>
+
+  <CtaBand
+    title="Let's make your brand next."
+    text="Tell us about your brand and goals. We will recommend the right mix of strategy, creative and media."
+  />
+</BaseLayout>
+
+<style>
+  .cs {
+    padding-block: var(--section-pad-sm) var(--section-pad);
+  }
+
+  /* ---- Facts: one level line, four columns ----------------------------- */
+  .cs-facts__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5) var(--grid-gap);
+    padding-block-start: var(--space-5);
+    border-block-start: var(--line) solid var(--line-strong);
+  }
+
+  .cs-facts__item {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+  }
+
+  .cs-facts__item--services {
+    grid-column: 1 / -1;
+  }
+
+  .cs-facts dt {
+    font-size: var(--fs-eyebrow);
+    font-weight: var(--fw-semibold);
+    letter-spacing: var(--ls-eyebrow);
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+
+  .cs-facts dd {
+    font-family: var(--font-display);
+    font-size: var(--fs-h4);
+    font-weight: var(--fw-semibold);
+    line-height: 1.3;
+  }
+
+  .cs-facts__services {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-5);
+    font-family: var(--font-body);
+    font-size: var(--fs-body);
+  }
+
+  .cs-facts__services .link {
+    min-block-size: 2.75rem;
+    background-size: 100% 1px;
+  }
+
+  .cs-facts__services .link:hover {
+    background-size: 0% 1px;
+  }
+
+  @media (min-width: 64em) {
+    .cs-facts__list {
+      grid-template-columns: 1fr 0.6fr 1fr 2fr;
+    }
+    .cs-facts__item--services {
+      grid-column: auto;
+    }
+  }
+
+  /* ---- Cover ----------------------------------------------------------- */
+  .cs-cover {
+    margin-block-start: clamp(2.5rem, 1.5rem + 4vw, 5rem);
+    background: var(--bg-raised);
+  }
+
+  .cs-cover :global(img) {
+    inline-size: 100%;
+  }
+
+  /* ---- Case study body ------------------------------------------------- */
+  .cs-prose {
+    max-inline-size: 44rem;
+    margin-block-start: clamp(3rem, 2rem + 4vw, 6rem);
+    margin-inline: auto;
+    font-size: var(--fs-lead);
+    line-height: 1.65;
+  }
+
+  .cs-prose :global(h2) {
+    margin-block: var(--space-8) var(--space-4);
+    padding-block-start: var(--space-4);
+    border-block-start: var(--line) solid var(--line-strong);
+    font-size: var(--fs-h3);
+    font-weight: var(--fw-bold);
+    text-transform: uppercase;
+  }
+
+  .cs-prose :global(h2:first-child) {
+    margin-block-start: 0;
+  }
+
+  .cs-prose :global(h3) {
+    margin-block: var(--space-6) var(--space-3);
+    font-size: var(--fs-h4);
+  }
+
+  .cs-prose :global(p + p),
+  .cs-prose :global(ul),
+  .cs-prose :global(ol),
+  .cs-prose :global(figure),
+  .cs-prose :global(blockquote) {
+    margin-block-start: var(--space-4);
+  }
+
+  .cs-prose :global(ul),
+  .cs-prose :global(ol) {
+    padding-inline-start: 1.25em;
+  }
+
+  .cs-prose :global(li + li) {
+    margin-block-start: var(--space-2);
+  }
+
+  .cs-prose :global(li::marker) {
+    color: var(--c-saffron);
+  }
+
+  .cs-prose :global(img) {
+    margin-block: var(--space-6);
+    inline-size: 100%;
+  }
+
+  .cs-prose :global(blockquote) {
+    padding-inline-start: var(--space-5);
+    border-inline-start: var(--line) solid var(--c-saffron);
+    font-family: var(--font-display);
+    font-size: var(--fs-h4);
+    font-weight: var(--fw-semibold);
+  }
+
+  .cs-prose :global(a) {
+    font-weight: var(--fw-semibold);
+  }
+
+  /* ---- Previous / next ------------------------------------------------- */
+  .cs-nav__inner {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cs-nav__link {
+    display: grid;
+    align-content: center;
+    gap: var(--space-2);
+    min-block-size: 9rem;
+    padding-block: var(--space-6);
+    text-decoration: none;
+    border-block-start: var(--line) solid transparent;
+    transition: border-color var(--dur-1) var(--ease-out);
+  }
+
+  .cs-nav__link--prev {
+    padding-inline-end: var(--space-4);
+  }
+
+  .cs-nav__link--next {
+    justify-items: end;
+    padding-inline-start: var(--space-4);
+    text-align: end;
+    border-inline-start: 1px solid var(--line-color);
+  }
+
+  .cs-nav__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--fs-caption);
+    font-weight: var(--fw-semibold);
+    letter-spacing: var(--ls-eyebrow);
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+
+  .cs-nav__title {
+    font-family: var(--font-display);
+    font-size: var(--fs-h4);
+    font-weight: var(--fw-semibold);
+    line-height: 1.25;
+  }
+
+  .cs-nav__link:hover,
+  .cs-nav__link:focus-visible {
+    border-block-start-color: var(--c-saffron);
+  }
+
+  .cs-nav__link :global(.icon) {
+    transition: transform var(--dur-1) var(--ease-out);
+  }
+
+  .cs-nav__link--prev:hover :global(.icon) {
+    transform: translateX(-0.25rem);
+  }
+
+  .cs-nav__link--next:hover :global(.icon) {
+    transform: translateX(0.25rem);
+  }
+</style>

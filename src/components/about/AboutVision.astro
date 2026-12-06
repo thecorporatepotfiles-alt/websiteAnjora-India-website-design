@@ -1,0 +1,138 @@
+---
+/**
+ * About · Vision — what we believe: brands that matter are built on strategy,
+ * creativity and consistency. Three columns, each word sitting on the level
+ * line (guidelines p.10).
+ */
+const beliefs = [
+  {
+    title: 'Strategy',
+    text: 'A clear objective, a real understanding of your audience and a plan to reach them, before anything is made.',
+  },
+  {
+    title: 'Creativity',
+    text: 'Ideas and craft that make people stop, feel something and remember you, at the standard a serious brand deserves.',
+  },
+  {
+    title: 'Consistency',
+    text: 'The same voice, look and quality everywhere you appear, so trust grows with every touchpoint.',
+  },
+];
+---
+
+<section class="section surface-ivory av" aria-labelledby="vision-title">
+  <div class="container">
+    <div class="av__head">
+      <div class="av__title-wrap">
+        <p class="eyebrow eyebrow--ring" data-reveal="fade">Our vision</p>
+        <h2 id="vision-title" class="t-h2 t-upper av__title" data-reveal>
+          Brands that matter are <span class="accent">built.</span>
+        </h2>
+      </div>
+      <div class="av__copy">
+        <p class="t-lead av__lead" data-reveal style="--reveal-delay:100">
+          We believe any business, at any stage, can build a brand people recognise, remember and trust, when it is
+          built properly.
+        </p>
+        <p class="av__text" data-reveal style="--reveal-delay:160">
+          Built properly means three things working together. Strategy without creativity goes unnoticed. Creativity
+          without strategy goes nowhere. And neither lasts without consistency. Everything we do is designed to bring
+          the three together, for brands of every size.
+        </p>
+      </div>
+    </div>
+
+    <ol role="list" class="av__beliefs" data-reveal-stagger="100">
+      {
+        beliefs.map((b, i) => (
+          <li class="av-belief" data-reveal>
+            <span class="av-belief__num" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <h3 class="t-h2 av-belief__title">{b.title}</h3>
+            <hr class="level-line av-belief__line" />
+            <p class="av-belief__text">{b.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .av__head {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .av__title-wrap {
+    display: grid;
+    align-content: start;
+    gap: var(--space-4);
+  }
+
+  .av__title {
+    max-inline-size: 13ch;
+  }
+
+  .av__copy {
+    display: grid;
+    gap: var(--space-4);
+    max-inline-size: 38rem;
+  }
+
+  .av__lead {
+    color: var(--fg);
+  }
+
+  .av__text {
+    color: var(--fg-muted);
+  }
+
+  .av__beliefs {
+    display: grid;
+    gap: clamp(2.5rem, 2rem + 2vw, 3.5rem) var(--grid-gap);
+    margin-block-start: clamp(3.5rem, 2.5rem + 4vw, 6.5rem);
+  }
+
+  .av-belief {
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+  }
+
+  .av-belief__num {
+    font-family: var(--font-display);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+    color: var(--fg-muted);
+  }
+
+  .av-belief__title {
+    font-size: clamp(2rem, 1.5rem + 2vw, 3.25rem);
+  }
+
+  .av-belief__line {
+    color: var(--fg);
+  }
+
+  .av-belief__text {
+    max-inline-size: 26rem;
+    padding-block-start: var(--space-2);
+    color: var(--fg-muted);
+  }
+
+  @media (min-width: 48em) {
+    .av__beliefs {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64em) {
+    .av__head {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+      column-gap: clamp(3rem, 6vw, 7rem);
+      align-items: end;
+    }
+  }
+</style>
