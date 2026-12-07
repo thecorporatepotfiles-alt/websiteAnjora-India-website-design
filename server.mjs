@@ -39,6 +39,36 @@ const CSP = [
   "frame-ancestors 'none'",
 ].join('; ');
 
+/* ---- /admin/ (portfolio admin, Sveltia CMS) ------------------------------
+   Its own, tighter policy, following Sveltia's CSP guide for the GitHub
+   backend and the self-hosted npm package (no unpkg.com or jsDelivr: the
+   code, fonts, workers and WebAssembly all come from this site):
+   - api.github.com: REST + GraphQL API (sign-in check, reading and saving);
+   - www.githubstatus.com: GitHub service status banner;
+   - *.githubusercontent.com: GitHub avatars;
+   - blob:/data:: previews of picked and uploaded images;
+   - 'wasm-unsafe-eval': lets WebAssembly run (WebP encoding where the
+     browser cannot do it natively, e.g. Safari; HEIC photo decoding). It
+     does not allow JavaScript eval. No inline scripts are allowed. */
+const ADMIN_CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'wasm-unsafe-eval'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' blob: data: https://*.githubusercontent.com",
+  "font-src 'self'",
+  "connect-src 'self' blob: data: https://api.github.com https://www.githubstatus.com",
+  "media-src 'self' blob:",
+  "frame-src 'self' blob:",
+  "worker-src 'self'",
+  "manifest-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join('; ');
+
+const isAdminPath = (pathname) => pathname === '/admin' || pathname.startsWith('/admin/');
+
 const BASE_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
@@ -57,6 +87,13 @@ function isHttps(req) {
 
 function cacheControlFor(pathname) {
   if (pathname.startsWith('/_astro/')) return 'public, max-age=31536000, immutable';
+  if (isAdminPath(pathname)) {
+    // Chunks, fonts and workers have content hashes in their names. The page,
+    // config.yml and the CMS entry script keep their names, so browsers must
+    // check for a new version every time (a 304 when nothing changed).
+    if (/^\/admin\/cms\/(chunks|assets)\//.test(pathname)) return 'public, max-age=31536000, immutable';
+    return 'public, max-age=0, must-revalidate';
+  }
   if (pathname.startsWith('/api/')) return 'no-store';
   if (pathname === '/' || pathname.endsWith('/') || pathname.endsWith('.html')) {
     return 'public, max-age=0, must-revalidate';
@@ -66,14 +103,24 @@ function cacheControlFor(pathname) {
 }
 
 const server = http.createServer((req, res) => {
-  const pathname = (req.url ?? '/').split('?')[0];
+  const [pathname, query] = (req.url ?? '/').split(/\?(.*)/s);
   const secure = isHttps(req);
+  const admin = isAdminPath(pathname);
 
   for (const [key, value] of Object.entries(BASE_HEADERS)) res.setHeader(key, value);
-  res.setHeader('Content-Security-Policy', secure ? `${CSP}; upgrade-insecure-requests` : CSP);
+  const csp = admin ? ADMIN_CSP : CSP;
+  res.setHeader('Content-Security-Policy', secure ? `${csp}; upgrade-insecure-requests` : csp);
   if (secure) res.setHeader('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
   const host = String(req.headers['x-forwarded-host'] ?? req.headers.host ?? '').split(',')[0].trim().split(':')[0].toLowerCase();
-  if (!PRODUCTION_HOSTS.has(host)) res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  // The admin is never indexed, on any host.
+  if (admin || !PRODUCTION_HOSTS.has(host)) res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+
+  // /admin → /admin/ (the CMS finds config.yml relative to the page address).
+  if (pathname === '/admin') {
+    res.writeHead(301, { Location: `/admin/${query ? `?${query}` : ''}`, 'Cache-Control': 'public, max-age=3600' });
+    res.end();
+    return;
+  }
 
   // The static file server sends `public, max-age=0` for everything; replace
   // that default (or a missing header) with our policy. A route that sets its

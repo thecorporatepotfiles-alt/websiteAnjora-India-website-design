@@ -7,7 +7,8 @@
  * Fails (exit 1) on errors that would hurt visitors or search: pages without
  * a title, description, canonical or single H1; broken internal links;
  * missing robots.txt / sitemap / OG image; inline scripts (they would break
- * the Content-Security-Policy). Warns about launch settings still to do:
+ * the Content-Security-Policy); a missing or indexable portfolio admin
+ * (/admin/). Warns about launch settings still to do:
  * email delivery, analytics IDs, `TODO(launch)` markers.
  */
 import { existsSync } from 'node:fs';
@@ -60,18 +61,25 @@ const attr = (html, re) => html.match(re)?.[1];
 for (const file of htmlFiles) {
   const route = '/' + relative(client, file).split('\\').join('/').replace(/index\.html$/, '');
   const html = await readFile(file, 'utf8');
+  // The portfolio admin (public/admin/) is a private tool, not a web page:
+  // skip the search checks below, but it must never be indexed.
+  const admin = route.startsWith('/admin/');
 
-  if (!/<html[^>]+lang="[^"]+"/.test(html)) err(`${route}: <html> has no lang`);
-  const title = attr(html, /<title>([^<]*)<\/title>/);
-  if (!title) err(`${route}: missing <title>`);
-  else if (title.length > 70) warn(`${route}: title is ${title.length} characters (aim ≤ 60–70)`);
-  const desc = attr(html, /<meta name="description" content="([^"]*)"/);
-  if (!desc) err(`${route}: missing meta description`);
-  else if (desc.length < 50 || desc.length > 170) warn(`${route}: description is ${desc.length} characters (aim 70–160)`);
-  if (!/<link rel="canonical" href="https:\/\/[^"]+"/.test(html)) err(`${route}: missing absolute canonical`);
-  if (!/<meta property="og:image" content="https:\/\/[^"]+"/.test(html)) err(`${route}: missing og:image`);
-  const h1s = html.match(/<h1[\s>]/g)?.length ?? 0;
-  if (h1s !== 1) err(`${route}: ${h1s} <h1> elements (expected 1)`);
+  if (admin) {
+    if (!/<meta name="robots" content="noindex/.test(html)) err(`${route}: the admin page must have <meta name="robots" content="noindex, nofollow">`);
+  } else {
+    if (!/<html[^>]+lang="[^"]+"/.test(html)) err(`${route}: <html> has no lang`);
+    const title = attr(html, /<title>([^<]*)<\/title>/);
+    if (!title) err(`${route}: missing <title>`);
+    else if (title.length > 70) warn(`${route}: title is ${title.length} characters (aim ≤ 60–70)`);
+    const desc = attr(html, /<meta name="description" content="([^"]*)"/);
+    if (!desc) err(`${route}: missing meta description`);
+    else if (desc.length < 50 || desc.length > 170) warn(`${route}: description is ${desc.length} characters (aim 70–160)`);
+    if (!/<link rel="canonical" href="https:\/\/[^"]+"/.test(html)) err(`${route}: missing absolute canonical`);
+    if (!/<meta property="og:image" content="https:\/\/[^"]+"/.test(html)) err(`${route}: missing og:image`);
+    const h1s = html.match(/<h1[\s>]/g)?.length ?? 0;
+    if (h1s !== 1) err(`${route}: ${h1s} <h1> elements (expected 1)`);
+  }
 
   // Inline scripts break the CSP (script-src has no 'unsafe-inline').
   for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
@@ -100,9 +108,17 @@ for (const file of htmlFiles) {
 for (const required of ['/robots.txt', '/sitemap-index.xml', '/og/anjora-india-og.png', '/site.webmanifest', '/favicon.ico']) {
   if (!fileSet.has(required)) err(`missing ${required}`);
 }
+// Portfolio admin: page, configuration and the CMS built by scripts/build-admin.mjs.
+for (const required of ['/admin/index.html', '/admin/config.yml', '/admin/cms/main.js']) {
+  if (!fileSet.has(required)) err(`missing ${required} (portfolio admin; run \`npm run build\`, which builds it first)`);
+}
 if (fileSet.has('/robots.txt')) {
   const robots = await readFile(join(client, 'robots.txt'), 'utf8');
   if (!/Sitemap: https:\/\/anjoraindia\.com\/sitemap-index\.xml/.test(robots)) err('robots.txt has no absolute Sitemap line');
+  if (!/^Disallow: \/admin\/$/m.test(robots)) err('robots.txt does not disallow /admin/');
+}
+for (const sitemapFile of [...fileSet].filter((f) => /^\/sitemap-\d+\.xml$/.test(f))) {
+  if ((await readFile(join(client, sitemapFile), 'utf8')).includes('/admin/')) err(`${sitemapFile} lists the admin`);
 }
 
 /* ---- launch settings ---------------------------------------------------- */

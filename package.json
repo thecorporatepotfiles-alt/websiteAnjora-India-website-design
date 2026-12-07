@@ -8,12 +8,15 @@
     "node": ">=22.12.0"
   },
   "scripts": {
+    "predev": "node ./scripts/build-admin.mjs",
     "dev": "astro dev",
+    "prebuild": "node ./scripts/build-admin.mjs",
     "build": "astro build",
     "preview": "npm run build && npm start",
     "start": "node ./server.mjs",
     "check": "astro check",
     "check:launch": "node ./scripts/check-launch.mjs",
+    "admin:build": "node ./scripts/build-admin.mjs",
     "images": "node ./scripts/generate-brand-images.mjs",
     "fonts:devanagari": "node ./scripts/subset-devanagari.mjs",
     "astro": "astro"
@@ -23,6 +26,7 @@
     "@astrojs/sitemap": "^3.7.7",
     "@fontsource-variable/manrope": "^5.3.2",
     "@fontsource-variable/sora": "^5.3.1",
+    "@sveltia/cms": "5.6.3",
     "astro": "^7.4.14",
     "gsap": "^3.15.1",
     "nodemailer": "^10.6.4",

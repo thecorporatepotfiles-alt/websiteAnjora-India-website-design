@@ -2,26 +2,41 @@
 import { defineConfig, envField, fontProviders } from 'astro/config';
 import node from '@astrojs/node';
 import sitemap from '@astrojs/sitemap';
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { basename, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const SITE_URL = 'https://anjoraindia.com';
 
 /**
- * The Portfolio page stays out of the sitemap (and is `noindex`) until at least
- * one published case study exists in src/content/portfolio. Files starting with
- * an underscore (templates, drafts) are ignored.
+ * The Portfolio page stays out of the sitemap (and is `noindex`) until at
+ * least one published case study exists. Mirrors the portfolio collection in
+ * src/content.config.ts: any `.md` file under src/content/portfolio (projects
+ * saved from /admin/ are `<slug>/index.md`) whose name does not start with an
+ * underscore, and whose front matter does not say `draft: true` (hidden).
  */
 const hasPortfolioEntries = (() => {
+  const dir = fileURLToPath(new URL('./src/content/portfolio/', import.meta.url));
+  let files = [];
   try {
-    return readdirSync(new URL('./src/content/portfolio/', import.meta.url)).some(
-      (file) => /\.(md|mdx)$/.test(file) && !file.startsWith('_'),
-    );
+    files = readdirSync(dir, { recursive: true, encoding: 'utf8' });
   } catch {
     return false;
   }
+  return files.some((file) => {
+    const name = basename(file);
+    if (!name.endsWith('.md') || name.startsWith('_')) return false;
+    try {
+      const source = readFileSync(join(dir, file), 'utf8');
+      const frontMatter = source.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? '';
+      return !/^draft:\s*true\s*(#.*)?$/im.test(frontMatter);
+    } catch {
+      return false;
+    }
+  });
 })();
 
-const SITEMAP_EXCLUDE = ['/thank-you/', '/api/'];
+const SITEMAP_EXCLUDE = ['/thank-you/', '/api/', '/admin/'];
 
 export default defineConfig({
   site: SITE_URL,

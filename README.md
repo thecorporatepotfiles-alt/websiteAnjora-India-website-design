@@ -33,12 +33,13 @@ Open http://localhost:4321. In development, form submissions are printed
 
 | Command | What it does |
 |---|---|
-| `npm run dev` | Development server with hot reload |
-| `npm run build` | Production build into `dist/` |
+| `npm run dev` | Development server with hot reload (builds the portfolio admin first if needed) |
+| `npm run build` | Production build into `dist/` (builds the portfolio admin first if needed) |
 | `npm start` | Serve `dist/` with `server.mjs` (port `PORT`, default 4321) |
 | `npm run preview` | Build, then start the production server |
 | `npm run check` | Type-check `.astro` and `.ts` files |
-| `npm run check:launch` | Pre-launch audit of the build: titles, descriptions, canonicals, one H1 per page, broken links, inline scripts, robots/sitemap/OG image, plus settings still to do |
+| `npm run check:launch` | Pre-launch audit of the build: titles, descriptions, canonicals, one H1 per page, broken links, inline scripts, robots/sitemap/OG image, the portfolio admin, plus settings still to do |
+| `npm run admin:build` | Rebuild the portfolio admin into `public/admin/cms/` (add `-- --force` to rebuild when it is up to date) |
 | `npm run images` | Regenerate `public/og/anjora-india-og.png` and the maskable app icon from the logo pack |
 | `npm run fonts:devanagari` | Rebuild the tiny Devanagari font subset after changing the Philosophy words |
 
@@ -50,15 +51,17 @@ Open http://localhost:4321. In development, form submissions are printed
 src/
   config/site.ts            ← name, contact details, social links, navigation, CTAs
   content/services/*.md     ← the 11 services (one file each → /services/<file-name>/)
-  content/portfolio/        ← case studies (empty until real work is published)
+  content/portfolio/        ← case studies, one folder each (empty until real work is published)
   data/brand-story.ts       ← ANJORA values, approach stages, "why ANJORA" points
   pages/                    ← routes (file name = URL)
   components/               ← brand (logo), layout, home, services, story, forms, about, portfolio, seo
   scripts/                  ← client-side behaviour (reveal, hero 3D, forms, analytics)
   styles/tokens.css         ← brand colours, type scale, spacing, motion
   lib/forms/                ← validation, spam checks, rate limit, mailer
+public/admin/               ← portfolio admin (Sveltia CMS): index.html + config.yml
 server.mjs                  ← production server
-scripts/                    ← launch check, image and font generators
+scripts/                    ← launch check, admin build, image and font generators
+docs/                       ← owner guides (updating-the-portfolio.md)
 ```
 
 ### Change contact details
@@ -85,20 +88,88 @@ title/description (validated at build time, so a missing field fails the build
 with a clear message). The Markdown body is the long description on the
 service page. Renaming a file changes its URL.
 
-### Add a portfolio project
+### Updating the portfolio
+
+The owner adds, edits, hides and deletes projects at **`/admin/`**, from a
+computer or a phone, without code. Plain-English guide for the owner:
+**[docs/updating-the-portfolio.md](docs/updating-the-portfolio.md)**.
 
 The portfolio shows a "coming soon" state until the first project is
-published, and stays out of the sitemap until then.
+published, and stays out of the sitemap until then. Only publish work,
+results and testimonials the client has approved.
 
-1. Copy `src/content/portfolio/_TEMPLATE.md` to e.g. `src/content/portfolio/brand-name-launch.md`
-   (files starting with `_` are ignored).
-2. Fill in the front matter (title, client, year, services, category, summary and,
-   optionally, a cover image stored next to the file plus its alt text) and write
-   the case study below it.
-3. Set `draft: false`, rebuild. The project appears on `/portfolio/`, in the
-   home page teaser and in the sitemap automatically.
+**How it works.** `/admin/` is [Sveltia CMS](https://github.com/sveltia/sveltia-cms),
+a static single-page app with no server or database of its own:
 
-Only publish work, results and testimonials the client has approved.
+1. The owner signs in with a GitHub personal access token (no OAuth server
+   needed). The token stays in that browser.
+2. Saving commits straight to the repository, on the branch set in
+   `public/admin/config.yml` (`backend.branch`, currently
+   `claude/anjora-website-build`, the branch Render deploys). Commit
+   messages read `Portfolio: add <slug>`, `Portfolio: update <slug>`, etc.
+3. Render sees the commit and rebuilds; the change is live a few minutes later.
+
+**Content format.** One folder per project, written by the admin exactly
+as the build expects:
+
+```
+src/content/portfolio/<slug>/index.md     front matter + case study (Markdown)
+src/content/portfolio/<slug>/*.webp       its images (cover and gallery)
+```
+
+The folder name is the URL (`/portfolio/<slug>/`). It comes from the title
+on first save and is not editable afterwards, so shared links keep working.
+`src/content/portfolio/_TEMPLATE.md` documents every field (files starting
+with `_` are ignored). The schema in `src/content.config.ts` and the fields in
+`public/admin/config.yml` enforce the same rules (lengths, year range,
+categories, services, required alt text whenever there is an image, up to 12
+gallery images), so an entry saved in the admin cannot break the build.
+**Change the two together.**
+
+Images are converted to WebP (max 2400 px) in the browser before upload and
+optimised again by `astro:assets` at build time. The case-study page shows
+the cover, the case study, then the gallery; the cover becomes the share
+image (cropped to 1200 × 630).
+
+**Adding a project by hand** also works: create the folder, copy
+`_TEMPLATE.md` into it as `index.md`, put the images next to it, fill in the
+fields and set `draft: false`.
+
+**The admin build.** `public/admin/index.html` and `public/admin/config.yml`
+are committed. The CMS code itself is built from the pinned `@sveltia/cms`
+npm package into `public/admin/cms/` (gitignored) by
+`scripts/build-admin.mjs`, which runs automatically before `npm run dev`
+and `npm run build`, so Render and Docker builds include it. Everything is
+self-hosted: no unpkg or jsDelivr. To update Sveltia CMS:
+
+```bash
+npm install @sveltia/cms@latest --save-exact
+```
+
+Then test the admin locally (below) before pushing.
+
+**Security.** `/admin/` gets its own Content-Security-Policy in `server.mjs`
+(GitHub API and image hosts, WebAssembly for image conversion), plus
+`X-Robots-Tag: noindex` and `Disallow: /admin/` in robots.txt. Only GitHub
+accounts with write access to the repository can sign in and save.
+`npm run check:launch` checks all of this.
+
+**Testing the admin locally.**
+
+```bash
+npm run dev
+```
+
+Open http://localhost:4321/admin/index.html (or `/admin/`, which redirects
+there in development). On localhost the sign-in screen also offers **Work
+with Local Repository** (Chrome or Edge): pick this project's folder and the
+admin reads and writes the files on disk instead of GitHub, so you can try
+changes and see them in the dev server without committing anything. Choose
+**Sign In Using Access Token** instead to test against GitHub (saves are real
+commits).
+
+**If the deploy branch changes** (for example when the site moves to `main`),
+update `backend.branch` in `public/admin/config.yml` in the same commit.
 
 ---
 

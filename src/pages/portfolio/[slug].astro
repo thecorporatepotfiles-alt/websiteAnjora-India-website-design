@@ -1,11 +1,12 @@
 ---
 /**
  * /portfolio/<slug>/ — one page per published case study in
- * src/content/portfolio (none yet, so no pages are generated).
+ * src/content/portfolio/<slug>/index.md (edited by the owner at /admin/).
  * Hero · project facts (client, year, kind of work, services) · cover ·
- * the case study (Markdown body) · previous / next · call to action.
+ * the case study (Markdown body, optional) · gallery (optional) ·
+ * previous / next · call to action.
  */
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import { render } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PageHero from '@/components/sections/PageHero.astro';
@@ -43,8 +44,31 @@ interface Props {
 const { entry, prev, next } = Astro.props;
 const { id, data } = entry;
 const { Content } = await render(entry);
+const hasStory = Boolean(entry.body?.trim());
 const services = await resolveServices(data.services);
 const category = portfolioCategories[data.category];
+const { cover, gallery } = data;
+
+/**
+ * Gallery layout, in the owner's order: landscape images span the full width,
+ * other images sit two by two, and one left without a partner is centred at
+ * half width instead of leaving an empty column.
+ */
+type GalleryLayout = { kind: 'wide' | 'half' | 'solo'; delay?: number };
+const isWide = (image: { width: number; height: number }) => image.width / image.height >= 1.3;
+const galleryLayout: GalleryLayout[] = [];
+for (let i = 0; i < gallery.length; i++) {
+  if (isWide(gallery[i].image)) galleryLayout.push({ kind: 'wide' });
+  else if (gallery[i + 1] && !isWide(gallery[i + 1].image)) {
+    galleryLayout.push({ kind: 'half' }, { kind: 'half', delay: 80 });
+    i++;
+  } else galleryLayout.push({ kind: 'solo' });
+}
+
+/** Share image (WhatsApp, LinkedIn…): the cover cropped to 1200×630. */
+const shareImage = cover
+  ? await getImage({ src: cover.image, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 80 })
+  : undefined;
 
 const path = portfolioHref(id);
 const crumbs = [
@@ -62,7 +86,9 @@ const creativeWork = {
   dateCreated: String(data.year),
   genre: category.singular,
   creator: { '@id': ORG_ID },
-  ...(data.cover ? { image: new URL(data.cover.src, site.url).href } : {}),
+  ...(cover || gallery.length
+    ? { image: [...(cover ? [cover.image] : []), ...gallery.map((item) => item.image)].map((img) => new URL(img.src, site.url).href) }
+    : {}),
 };
 ---
 
@@ -70,6 +96,8 @@ const creativeWork = {
   title={`${data.title} · ${data.client}`}
   description={data.summary}
   type="article"
+  image={shareImage?.src}
+  imageAlt={cover?.alt}
   jsonLd={[creativeWork, breadcrumbSchema(crumbs)]}
 >
   <PageHero eyebrow={category.singular} title={data.title} lead={data.summary} crumbs={crumbs} upper />
@@ -113,11 +141,11 @@ const creativeWork = {
       </section>
 
       {
-        data.cover && (
+        cover && (
           <figure class="cs-cover" data-reveal>
             <Image
-              src={data.cover}
-              alt={data.coverAlt ?? ''}
+              src={cover.image}
+              alt={cover.alt}
               widths={[640, 960, 1280, 1600, 2000]}
               sizes="(min-width: 90em) 1320px, 92vw"
               loading="eager"
@@ -127,9 +155,48 @@ const creativeWork = {
         )
       }
 
-      <div class="cs-prose" data-reveal>
-        <Content />
-      </div>
+      {
+        hasStory && (
+          <div class="cs-prose" data-reveal>
+            <Content />
+          </div>
+        )
+      }
+
+      {
+        gallery.length > 0 && (
+          <section class="cs-gallery" aria-labelledby="cs-gallery-title">
+            <h2 id="cs-gallery-title" class="cs-gallery__title" data-reveal>
+              The work
+            </h2>
+            <ul role="list" class="cs-gallery__grid">
+              {gallery.map((item, i) => {
+                const { kind, delay } = galleryLayout[i];
+                const wide = kind === 'wide';
+                return (
+                  <li
+                    class:list={['cs-gallery__item', `cs-gallery__item--${kind}`]}
+                    data-reveal
+                    style={delay ? `--reveal-delay:${delay}` : undefined}
+                  >
+                    <figure class="cs-gallery__figure">
+                      <Image
+                        class="cs-gallery__img"
+                        src={item.image}
+                        alt={item.alt}
+                        widths={wide ? [640, 960, 1280, 1600, 2000] : [480, 720, 960, 1280]}
+                        sizes={wide ? '(min-width: 90em) 1320px, 92vw' : '(min-width: 90em) 650px, (min-width: 48em) 46vw, 92vw'}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </figure>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )
+      }
     </div>
   </article>
 
@@ -320,6 +387,54 @@ const creativeWork = {
 
   .cs-prose :global(a) {
     font-weight: var(--fw-semibold);
+  }
+
+  /* ---- Gallery: level line + heading, then images two by two -----------
+     Images keep their own proportions (work is never cropped); landscape
+     images span the full width. */
+  .cs-gallery {
+    margin-block-start: clamp(3.5rem, 2rem + 5vw, 7rem);
+  }
+
+  .cs-gallery__title {
+    padding-block-start: var(--space-4);
+    border-block-start: var(--line) solid var(--line-strong);
+    font-size: var(--fs-h3);
+    font-weight: var(--fw-bold);
+    text-transform: uppercase;
+  }
+
+  .cs-gallery__grid {
+    display: grid;
+    align-items: start;
+    gap: var(--grid-gap);
+    margin-block-start: var(--space-6);
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 48em) {
+    .cs-gallery__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .cs-gallery__item--wide {
+      grid-column: 1 / -1;
+    }
+    .cs-gallery__item--solo {
+      grid-column: 1 / -1;
+      justify-self: center;
+      inline-size: calc((100% - var(--grid-gap)) / 2);
+    }
+  }
+
+  .cs-gallery__figure {
+    background: var(--bg-raised);
+  }
+
+  .cs-gallery__img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
   }
 
   /* ---- Previous / next ------------------------------------------------- */

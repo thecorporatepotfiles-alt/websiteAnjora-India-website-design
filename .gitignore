@@ -5,6 +5,9 @@ dist/
 # dependencies
 node_modules/
 
+# portfolio admin: built from the @sveltia/cms package by scripts/build-admin.mjs
+/public/admin/cms/
+
 # logs
 npm-debug.log*
 yarn-debug.log*

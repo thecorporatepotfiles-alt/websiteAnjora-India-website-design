@@ -1,0 +1,261 @@
+# yaml-language-server: $schema=../../node_modules/@sveltia/cms/schema/sveltia-cms.json
+#
+# ANJORA INDIA website admin (Sveltia CMS), served at /admin/.
+#   Owner guide:     docs/updating-the-portfolio.md
+#   Developer notes: README.md → "Updating the portfolio"
+#
+# Only the portfolio can be edited here. Saving commits to GitHub, and Render
+# redeploys the site a few minutes later. Every rule below mirrors the
+# portfolio schema in src/content.config.ts, so an entry saved here cannot
+# break the website build: change the two together.
+
+backend:
+  name: github
+  repo: thecorporatepotfiles-alt/websiteAnjora-India-website-design
+  branch: claude/anjora-website-build
+  # Sign in with a GitHub personal access token. Only GitHub accounts with
+  # write access to the repository can sign in and save. There is no OAuth
+  # server, so the "Sign In with GitHub" button is switched off.
+  auth_methods: [token]
+  commit_messages:
+    create: 'Portfolio: add {{slug}}'
+    update: 'Portfolio: update {{slug}}'
+    delete: 'Portfolio: delete {{slug}}'
+    uploadMedia: 'Portfolio: upload {{path}}'
+    deleteMedia: 'Portfolio: delete {{path}}'
+
+app_title: ANJORA INDIA Admin
+# No site_url: "open in new" links then go to the site the admin is opened
+# on (the Render preview before launch, anjoraindia.com after).
+logo:
+  src: /favicon.svg
+
+# Required by the CMS. Portfolio images are not stored here: each project
+# keeps its images in its own folder (see the collection below).
+media_folder: public/uploads
+public_folder: /uploads
+
+media_libraries:
+  default:
+    config:
+      # Image fields only offer the project's own folder, so a picture can
+      # never point somewhere the website build cannot read.
+      folders: [entry]
+      # Safe file names: "IMG 1234 (1).JPG" is saved as "img-1234-1.webp".
+      slugify_filename: true
+      # Photos are resized and converted to WebP in the browser before
+      # upload, which keeps the repository small and the builds fast.
+      transformations:
+        raster_image:
+          format: webp
+          quality: 85
+          width: 2400
+          height: 2400
+      # Checked after the conversion above.
+      max_file_size: 5000000
+
+slug:
+  encoding: ascii
+  clean_accents: true
+  maxlength: 60
+
+output:
+  # Leave empty optional fields out of the file, as Astro's schema expects.
+  omit_empty_optional_fields: true
+
+collections:
+  - name: portfolio
+    label: Projects
+    label_singular: Project
+    description: >-
+      Your portfolio on anjoraindia.com/portfolio/. Only add real work you
+      have the client's permission to show. Saved changes appear on the
+      website a few minutes later.
+    icon: work
+    folder: src/content/portfolio
+    # One folder per project: src/content/portfolio/<slug>/index.md, with
+    # its images saved next to it so Astro can optimise them.
+    path: '{{slug}}/index'
+    media_folder: ''
+    public_folder: ''
+    extension: md
+    format: frontmatter
+    create: true
+    delete: true
+    identifier_field: title
+    # The web address comes from the title when a project is first saved
+    # (/portfolio/<slug>/) and then stays the same, so links keep working.
+    slug:
+      template: '{{title}}'
+      editable: false
+    # No year here: the list would show it as a number with a comma ("2,026").
+    summary: "{{draft | ternary('Hidden · ', '')}}{{title}} · {{client}}"
+    thumbnail: [cover.image, gallery.*.image]
+    preview_path: 'portfolio/{{slug}}/'
+    sortable_fields:
+      fields: [order, title, client, year]
+      default:
+        field: order
+        direction: ascending
+    view_filters:
+      filters:
+        - name: live
+          label: On the website
+          field: draft
+          eq: false
+        - name: hidden
+          label: Hidden
+          field: draft
+          eq: true
+        - name: home
+          label: On the home page
+          field: featured
+          eq: true
+    view_groups:
+      groups:
+        - name: category
+          label: Kind of work
+          field: category
+    fields:
+      - name: title
+        label: Project title
+        widget: string
+        maxlength: 70
+        hint: The heading of the project page, e.g. “Festive campaign for Brand Name”. Up to 70 characters.
+
+      - name: client
+        label: Client
+        widget: string
+        maxlength: 80
+        hint: The client’s name, exactly as they write it. Only show work the client has approved.
+
+      - name: year
+        label: Year
+        widget: number
+        value_type: int
+        min: 2000
+        max: 2099
+        step: -1
+        # The preview pane would show it as a number with a comma ("2,026").
+        preview: false
+        hint: The year the work was done or launched, e.g. 2026.
+
+      - name: category
+        label: Kind of work
+        widget: select
+        dropdown_threshold: 6
+        options:
+          - { label: Campaign, value: campaign }
+          - { label: Brand identity, value: identity }
+          - { label: Event branding, value: event }
+          - { label: Social & content, value: social }
+          - { label: Design, value: design }
+          - { label: Video, value: video }
+        hint: Shown above the title and used to group work on the website.
+
+      - name: services
+        label: Services used
+        widget: relation
+        collection: services
+        value_field: '{{slug}}'
+        display_fields: [title]
+        search_fields: [title, shortTitle]
+        multiple: true
+        min: 1
+        dropdown_threshold: 12
+        hint: Tick at least one. Each one links to that service page.
+
+      - name: summary
+        label: Short summary
+        widget: text
+        minlength: 50
+        maxlength: 200
+        hint: One or two sentences about the brief and what you made. Shown on project cards and in Google results. 50 to 200 characters.
+
+      - name: cover
+        label: Cover image
+        widget: object
+        required: false
+        hint: The main picture, shown on project cards and at the top of the project page. Use a landscape image, about 1600 × 1000 pixels, JPG or WebP. Without one, a simple ANJORA-coloured panel is shown instead.
+        fields:
+          - name: image
+            label: Image
+            widget: image
+            accept: image/jpeg,image/png,image/webp,image/avif
+            choose_url: false
+          - name: alt
+            label: Describe the cover image
+            widget: string
+            maxlength: 150
+            hint: In a few words, what the picture shows, e.g. “Festive billboard for Brand Name on a busy street”. Read aloud to blind visitors and used by Google.
+
+      - name: gallery
+        label: More images
+        label_singular: image
+        widget: list
+        required: false
+        max: 12
+        collapsed: auto
+        summary: '{{fields.alt}}'
+        thumbnail: image
+        hint: Optional. Up to 12 more pictures shown on the project page, in this order (use the arrows to move a picture). Portrait, square and landscape all work.
+        fields:
+          - name: image
+            label: Image
+            widget: image
+            accept: image/jpeg,image/png,image/webp,image/avif
+            choose_url: false
+          - name: alt
+            label: Describe this image
+            widget: string
+            maxlength: 150
+            hint: In a few words, what the picture shows. Read aloud to blind visitors and used by Google.
+
+      - name: body
+        label: Case study
+        widget: richtext
+        required: false
+        modes: [rich_text]
+        buttons: [bold, italic, link, heading-two, heading-three, bulleted-list, numbered-list, quote]
+        editor_components: []
+        hint: Optional. Tell the story in short paragraphs, for example the challenge, the idea, what you made and the result. Use “Heading 2” for section titles. Only mention results and quotes the client has approved.
+
+      - name: featured
+        label: Show on home page
+        widget: boolean
+        default: false
+        hint: The home page shows up to 3 of these projects, the ones with the lowest Position number.
+
+      - name: order
+        label: Position
+        widget: number
+        value_type: int
+        required: false
+        default: 100
+        min: 1
+        max: 999
+        hint: Lower numbers appear first, e.g. 1 for the project you are proudest of. Projects with the same number are shown newest year first.
+
+      - name: draft
+        label: Hide from website
+        widget: boolean
+        default: false
+        hint: Turn on to keep the project saved here but off the website, e.g. while you wait for the client’s approval. Turn off to show it again.
+
+  # Read-only list of the 11 services, used by "Services used" above.
+  # Hidden from the menu: services are edited in code, not here.
+  - name: services
+    label: Services
+    label_singular: Service
+    folder: src/content/services
+    extension: md
+    format: frontmatter
+    identifier_field: title
+    hide: true
+    readonly: true
+    create: false
+    delete: false
+    duplicate: false
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: shortTitle, label: Short title, widget: string }

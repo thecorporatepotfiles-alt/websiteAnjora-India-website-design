@@ -1,0 +1,21 @@
+<!doctype html>
+<!--
+  ANJORA INDIA website admin: edit the portfolio without code.
+  Owner guide: docs/updating-the-portfolio.md. Configuration: ./config.yml.
+  The CMS code in ./cms/ is built from the @sveltia/cms package by
+  scripts/build-admin.mjs (it runs before `npm run dev` and `npm run build`).
+  This must stay a static file: do not turn it into an Astro page.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>ANJORA INDIA Admin</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="cms-config-url" href="/admin/config.yml" type="application/yaml" />
+    <script type="module" src="/admin/cms/main.js"></script>
+  </head>
+  <body></body>
+</html>

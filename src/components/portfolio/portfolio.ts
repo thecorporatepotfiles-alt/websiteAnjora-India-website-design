@@ -2,12 +2,13 @@
  * Portfolio helpers shared by /portfolio/, /portfolio/<slug>/ and the home
  * page teaser.
  *
- * The portfolio is intentionally empty for the first release (brief §7).
- * To publish a case study, copy src/content/portfolio/_TEMPLATE.md to a new
- * file directly inside src/content/portfolio (no sub-folders: the file name is
- * the URL slug) and set `draft: false`. Every page that lists work switches
- * from its "being curated" state to the real grid automatically, and the
- * portfolio pages drop their `noindex`.
+ * The owner adds, edits, hides and deletes projects at /admin/ (Sveltia CMS,
+ * see docs/updating-the-portfolio.md). Each project is a folder,
+ * src/content/portfolio/<slug>/index.md, with its images next to it; the
+ * folder name is the URL slug. As soon as one project is published (not
+ * hidden), every page that lists work switches from its "being curated"
+ * state to the real grid automatically, the portfolio pages drop their
+ * `noindex` and /portfolio/ joins the sitemap.
  *
  * Never publish invented projects, clients, testimonials or results.
  */

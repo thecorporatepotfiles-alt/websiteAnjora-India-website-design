@@ -41,27 +41,47 @@ const services = defineCollection({
 });
 
 /**
- * Portfolio — intentionally empty for the first release (brief §7).
- * Add case studies as Markdown files in src/content/portfolio; see
- * src/content/portfolio/_TEMPLATE.md. Files starting with "_" are ignored.
+ * Text as the portfolio admin (public/admin/config.yml) counts it: trimmed,
+ * in characters (Unicode code points), so anything the admin accepts also
+ * passes here and a saved project can never break the build.
+ */
+const text = (min: number, max: number) =>
+  z
+    .string()
+    .trim()
+    .refine((value) => [...value].length >= min, `Must be at least ${min} character${min === 1 ? '' : 's'}.`)
+    .refine((value) => [...value].length <= max, `Must be at most ${max} characters.`);
+
+/**
+ * Portfolio — one folder per project: src/content/portfolio/<slug>/index.md
+ * (the folder name is the URL: /portfolio/<slug>/) with its images saved
+ * next to it, so Astro optimises them. The owner edits these at /admin/
+ * (Sveltia CMS); public/admin/config.yml mirrors every rule below, so keep
+ * the two in step. Files whose name starts with "_" (e.g. _TEMPLATE.md)
+ * are ignored.
  * Never publish invented projects, clients, testimonials or results.
  */
 const portfolio = defineCollection({
   loader: glob({ pattern: '**/[^_]*.md', base: './src/content/portfolio' }),
-  schema: ({ image }) =>
-    z.object({
-      title: z.string(),
-      client: z.string(),
-      year: z.number().int(),
-      summary: z.string().max(200),
+  schema: ({ image }) => {
+    /** An image stored in the project folder plus its alt text (required whenever there is an image). */
+    const picture = z.object({ image: image(), alt: text(1, 150) });
+    return z.object({
+      title: text(1, 70),
+      client: text(1, 80),
+      year: z.number().int().min(2000).max(2099),
+      summary: text(1, 200),
       services: z.array(reference('services')).default([]),
       category: z.enum(['campaign', 'identity', 'event', 'social', 'design', 'video']),
-      cover: image().optional(),
-      coverAlt: z.string().optional(),
+      /** Optional cover; without one, cards show a typographic panel. */
+      cover: picture.optional(),
+      /** Optional extra images for the case-study page, in display order. */
+      gallery: z.array(picture).max(12).default([]),
       featured: z.boolean().default(false),
       order: z.number().int().default(100),
       draft: z.boolean().default(false),
-    }),
+    });
+  },
 });
 
 export const collections = { services, portfolio };
