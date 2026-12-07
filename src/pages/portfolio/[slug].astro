@@ -425,6 +425,17 @@ const creativeWork = {
       justify-self: center;
       inline-size: calc((100% - var(--grid-gap)) / 2);
     }
+    /* A pair ends on one line: when the two shapes differ (a 9:16 story next
+       to a 4:5 post), the shorter picture sits centred on the raised panel,
+       as tall as its partner, instead of leaving a gap below it. */
+    .cs-gallery__item--half {
+      display: grid;
+      align-self: stretch;
+    }
+    .cs-gallery__item--half .cs-gallery__figure {
+      display: grid;
+      align-items: center;
+    }
   }
 
   .cs-gallery__figure {

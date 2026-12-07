@@ -115,7 +115,9 @@ for (const required of ['/admin/index.html', '/admin/config.yml', '/admin/cms/ma
 if (fileSet.has('/robots.txt')) {
   const robots = await readFile(join(client, 'robots.txt'), 'utf8');
   if (!/Sitemap: https:\/\/anjoraindia\.com\/sitemap-index\.xml/.test(robots)) err('robots.txt has no absolute Sitemap line');
-  if (!/^Disallow: \/admin\/$/m.test(robots)) err('robots.txt does not disallow /admin/');
+  // /admin/ is kept out of search by its noindex (meta tag + X-Robots-Tag),
+  // which crawlers only see if robots.txt lets them fetch the page.
+  if (/^Disallow: \/admin\/?$/m.test(robots)) warn('robots.txt blocks /admin/, so crawlers never see its noindex (see README → Security)');
 }
 for (const sitemapFile of [...fileSet].filter((f) => /^\/sitemap-\d+\.xml$/.test(f))) {
   if ((await readFile(join(client, sitemapFile), 'utf8')).includes('/admin/')) err(`${sitemapFile} lists the admin`);

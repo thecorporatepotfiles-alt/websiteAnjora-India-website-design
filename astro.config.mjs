@@ -2,6 +2,7 @@
 import { defineConfig, envField, fontProviders } from 'astro/config';
 import node from '@astrojs/node';
 import sitemap from '@astrojs/sitemap';
+import { satteri } from '@astrojs/markdown-satteri';
 import { readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -35,6 +36,38 @@ const hasPortfolioEntries = (() => {
     }
   });
 })();
+
+/**
+ * Tidies the portfolio case studies (Markdown bodies written in /admin/).
+ * The admin's toolbar only offers Heading 2 and 3 and no images, but text
+ * pasted from Word or Google Docs keeps its own formatting. So, in
+ * src/content/portfolio only:
+ * - headings become level 2 or 3 (the page already has its one <h1>);
+ * - an image in the text becomes its alt text: images belong in the cover
+ *   and gallery fields, and a missing local image would fail the build.
+ */
+/** @param {{ fileURL?: URL }} ctx */
+const isPortfolioBody = (ctx) => ctx.fileURL?.pathname.includes('/src/content/portfolio/') ?? false;
+const portfolioBodyGuard = {
+  name: 'portfolio-body-guard',
+  /** @param {any} node @param {any} ctx */
+  heading(node, ctx) {
+    if (!isPortfolioBody(ctx)) return;
+    const depth = Math.min(3, Math.max(2, node.depth));
+    if (depth !== node.depth) ctx.setField(node, 'depth', depth);
+  },
+  /** @param {any} node @param {any} ctx */
+  image(node, ctx) {
+    if (isPortfolioBody(ctx)) ctx.replaceNode(node, node.alt ? [{ type: 'text', value: node.alt }] : []);
+  },
+  /**
+   * The reference form, `![alt][ref]` with a `[ref]: file.png` line: same.
+   * @param {any} node @param {any} ctx
+   */
+  imageReference(node, ctx) {
+    if (isPortfolioBody(ctx)) ctx.replaceNode(node, node.alt ? [{ type: 'text', value: node.alt }] : []);
+  },
+};
 
 const SITEMAP_EXCLUDE = ['/thank-you/', '/api/', '/admin/'];
 
@@ -74,6 +107,11 @@ export default defineConfig({
   ],
 
   devToolbar: { enabled: false },
+
+  // Astro's default Markdown processor, plus the portfolio guard above.
+  markdown: {
+    processor: satteri({ mdastPlugins: [portfolioBodyGuard] }),
+  },
 
   prefetch: {
     prefetchAll: false,

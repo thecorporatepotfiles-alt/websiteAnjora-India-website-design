@@ -1,6 +1,11 @@
 import type { APIRoute } from 'astro';
 
-/** robots.txt — generated at build time from the configured site URL. */
+/**
+ * robots.txt — generated at build time from the configured site URL.
+ * /admin/ is deliberately not disallowed: it is kept out of search by its
+ * noindex (meta tag + X-Robots-Tag header), which crawlers only see if they
+ * may fetch the page.
+ */
 export const GET: APIRoute = ({ site }) => {
   const base = site ?? new URL('https://anjoraindia.com');
   const body = [
@@ -8,7 +13,6 @@ export const GET: APIRoute = ({ site }) => {
     'Allow: /',
     'Disallow: /api/',
     'Disallow: /thank-you/',
-    'Disallow: /admin/',
     '',
     `Sitemap: ${new URL('sitemap-index.xml', base).href}`,
     '',

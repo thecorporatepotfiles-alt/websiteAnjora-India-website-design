@@ -40,6 +40,9 @@ const resolvedTitle = fullTitle ?? (title ? `${title} | ${site.name}` : `${site.
 const canonicalUrl = new URL(canonical ?? Astro.url.pathname, siteUrl).href;
 const imageUrl = new URL(image, siteUrl).href;
 const ldItems = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+// "<" is escaped (\u003c, still valid JSON) so text such as a project title
+// typed in the admin can never end the script element early.
+const ldJson = ldItems.map((item) => JSON.stringify(item).replace(/</g, '\\u003c'));
 ---
 
 <title>{resolvedTitle}</title>
@@ -69,4 +72,4 @@ const ldItems = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 
 {PUBLIC_GSC_VERIFICATION && <meta name="google-site-verification" content={PUBLIC_GSC_VERIFICATION} />}
 
-{ldItems.map((item) => <script type="application/ld+json" set:html={JSON.stringify(item)} />)}
+{ldJson.map((json) => <script type="application/ld+json" set:html={json} />)}

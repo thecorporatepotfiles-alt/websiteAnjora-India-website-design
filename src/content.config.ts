@@ -59,10 +59,17 @@ const text = (min: number, max: number) =>
  * (Sveltia CMS); public/admin/config.yml mirrors every rule below, so keep
  * the two in step. Files whose name starts with "_" (e.g. _TEMPLATE.md)
  * are ignored.
+ * The id is the folder name exactly as the admin wrote it (Astro's default
+ * would re-slugify it and, e.g., drop a "~"), so the admin's "View on Live
+ * Site" link always matches the page.
  * Never publish invented projects, clients, testimonials or results.
  */
 const portfolio = defineCollection({
-  loader: glob({ pattern: '**/[^_]*.md', base: './src/content/portfolio' }),
+  loader: glob({
+    pattern: '**/[^_]*.md',
+    base: './src/content/portfolio',
+    generateId: ({ entry }) => entry.replace(/(?:\/index)?\.md$/, ''),
+  }),
   schema: ({ image }) => {
     /** An image stored in the project folder plus its alt text (required whenever there is an image). */
     const picture = z.object({ image: image(), alt: text(1, 150) });

@@ -117,23 +117,38 @@ src/content/portfolio/<slug>/index.md     front matter + case study (Markdown)
 src/content/portfolio/<slug>/*.webp       its images (cover and gallery)
 ```
 
-The folder name is the URL (`/portfolio/<slug>/`). It comes from the title
-on first save and is not editable afterwards, so shared links keep working.
-`src/content/portfolio/_TEMPLATE.md` documents every field (files starting
-with `_` are ignored). The schema in `src/content.config.ts` and the fields in
-`public/admin/config.yml` enforce the same rules (lengths, year range,
-categories, services, required alt text whenever there is an image, up to 12
-gallery images), so an entry saved in the admin cannot break the build.
-**Change the two together.**
+The folder name is the URL (`/portfolio/<slug>/`), used exactly as written
+(`generateId` in `src/content.config.ts`). It comes from the title on first
+save; the owner can change it in the admin's Slug panel before that first
+save (lowercase letters, digits and hyphens), never afterwards, so shared
+links keep working. `src/content/portfolio/_TEMPLATE.md` documents every
+field (files starting with `_` are ignored). The schema in
+`src/content.config.ts` and the fields in `public/admin/config.yml` enforce
+the same rules (lengths, year range, categories, services, required alt text
+whenever there is an image, up to 12 gallery images), so an entry saved in
+the admin cannot break the build. **Change the two together.** Two more
+guards keep it that way:
+
+- The admin writes every string in double quotes (`output.yaml.quote`), so a
+  title such as `2025-01-26` is not read back as a date.
+- `portfolioBodyGuard` in `astro.config.mjs` (a Sätteri Markdown plugin,
+  portfolio bodies only) turns headings into level 2 or 3 and images in the
+  text into their alt text. Text pasted from Word or Google Docs can carry
+  an `<h1>` or an image reference the toolbar does not offer, and a missing
+  local image would fail the build. After changing the guard, build locally
+  with `npm run build -- --force`: Astro otherwise reuses its cached
+  rendering of unchanged entries (Render's clean `npm ci` builds are not
+  affected).
 
 Images are converted to WebP (max 2400 px) in the browser before upload and
 optimised again by `astro:assets` at build time. The case-study page shows
 the cover, the case study, then the gallery; the cover becomes the share
 image (cropped to 1200 × 630).
 
-**Adding a project by hand** also works: create the folder, copy
-`_TEMPLATE.md` into it as `index.md`, put the images next to it, fill in the
-fields and set `draft: false`.
+**Adding a project by hand** also works: create the folder (lowercase
+letters, digits and hyphens: it is the URL), copy `_TEMPLATE.md` into it as
+`index.md`, put the images next to it, fill in the fields and set
+`draft: false`. Quote any text value that looks like a date.
 
 **The admin build.** `public/admin/index.html` and `public/admin/config.yml`
 are committed. The CMS code itself is built from the pinned `@sveltia/cms`
@@ -143,16 +158,51 @@ and `npm run build`, so Render and Docker builds include it. Everything is
 self-hosted: no unpkg or jsDelivr. To update Sveltia CMS:
 
 ```bash
+npm outdated @sveltia/cms                  # is there a newer version?
 npm install @sveltia/cms@latest --save-exact
 ```
 
-Then test the admin locally (below) before pushing.
+Sveltia CMS releases often and, installed from npm, only updates when you do
+this. Check at least once a month and before launch, then test the admin
+locally (below) before pushing. The Docker image removes the package after
+the build; it is never needed at runtime.
 
-**Security.** `/admin/` gets its own Content-Security-Policy in `server.mjs`
-(GitHub API and image hosts, WebAssembly for image conversion), plus
-`X-Robots-Tag: noindex` and `Disallow: /admin/` in robots.txt. Only GitHub
-accounts with write access to the repository can sign in and save.
-`npm run check:launch` checks all of this.
+**Security.**
+
+- Only GitHub accounts with write access to the repository can sign in and
+  save. `/admin/` gets its own Content-Security-Policy in `server.mjs`
+  (GitHub API and image hosts, WebAssembly for image conversion).
+- It is kept out of search by `<meta name="robots" content="noindex">` and
+  `X-Robots-Tag: noindex, nofollow`. robots.txt deliberately does **not**
+  disallow `/admin/`: a crawler that may not fetch the page never sees its
+  noindex and can still list the bare URL. `npm run check:launch` checks the
+  admin files, the meta tag and the sitemap, and warns if robots.txt blocks
+  `/admin/`.
+- **The repository is public.** Everything the admin saves, including
+  projects marked "Hide from website" and their images, can be read on
+  GitHub, and deleted projects stay in the history. The owner guide says so
+  and asks for client-approved work only. **Recommended:** make the
+  repository private (GitHub → Settings → General → Danger Zone → Change
+  visibility), so hidden and deleted projects really are private. Render
+  deploys private repositories through its GitHub connection: before
+  switching, check that the Render service is linked to the repository via
+  Render's GitHub app (Render → service → Settings → Repository) and that the
+  app has access to it, or deploys stop. Trade-offs: the code is no longer
+  publicly visible, and the one-click deploy link under "Deployment" only
+  works for Render accounts whose GitHub connection can see the repository.
+  Token sign-in works the same; collaborators' classic tokens need the
+  `repo` scope either way.
+- The token lives in that browser's localStorage
+  (`sveltia-cms.user`), on the same origin as the public site. Any script
+  the site loads could read it, so keep third-party scripts to the ones the
+  site CSP already allows (GA4, Meta Pixel, Turnstile), and never add Google
+  Tag Manager custom-HTML tags. For more isolation, serve `public/admin/`
+  from its own origin later (e.g. `admin.anjoraindia.com` as a separate
+  static site with the same files and the admin CSP).
+- The owner guide asks for fine-grained tokens limited to this repository
+  with **Contents: Read and write**, one per device, 90 days (never "No
+  expiration"). A collaborator's classic `repo` token reaches all of that
+  person's repositories: 90 days, used only for this admin.
 
 **Testing the admin locally.**
 
@@ -326,6 +376,7 @@ Run `npm run build && npm run check:launch` and work through its warnings, then:
 - [ ] HTTPS, `www` → apex and `http` → `https` redirects in place
 - [ ] Test on a real phone: menu, forms, WhatsApp and call buttons
 - [ ] Share a page on WhatsApp/LinkedIn to confirm the preview image
+- [ ] Portfolio admin: Sveltia CMS up to date (`npm outdated @sveltia/cms`), repository visibility decided (public = hidden projects readable on GitHub), owner signed in once at `/admin/`
 
 ---
 

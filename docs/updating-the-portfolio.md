@@ -9,8 +9,17 @@ Only the portfolio can be changed here. For anything else on the website
 
 The admin's own buttons follow your browser's language: on a phone set to
 Hindi they appear in Hindi. This guide uses the English names. To change
-the language: account icon (top right) → **Settings** → **Language** →
-**User Interface Language**.
+the language on a computer: your account picture (top right) →
+**Settings** → **Language** → **User Interface Language**. On a phone:
+**Menu** (≡, bottom right) → **Settings** → **Language**.
+
+> **Everything you save can be seen on GitHub.** The admin stores the
+> portfolio in the website's code on GitHub, and that code is public. Anyone
+> who looks there can read every project, **including hidden ones and their
+> pictures**, and deleted projects stay in its history. So only save work
+> the client has already approved for public display. (If you need projects
+> that are truly private until they go live, ask your developer to make the
+> GitHub repository private.)
 
 ---
 
@@ -41,39 +50,52 @@ below.)
 
 1. Open the admin and tap **Sign In Using Access Token**.
 2. In the box that opens, tap the link **GitHub user settings page**. GitHub
-   opens a "New fine-grained personal access token" page. The name and the
-   permission it needs are already filled in.
-3. **Token name**: keep it, or type something like `ANJORA admin, my phone`.
-4. **Expiration**: pick the longest option offered (for example 1 year).
-   When it runs out, the admin asks you to sign in again with a new token.
+   opens in a **new tab**, on a "New fine-grained personal access token"
+   page. The permission it needs is already filled in.
+3. **Token name**: replace "Sveltia CMS" with a name for this phone or
+   computer, for example `ANJORA admin, my phone` (up to 40 characters). Use
+   a different name on each device, so you know which token to delete if a
+   phone is lost.
+4. **Expiration**: choose **90 days** (or **Custom** and a date up to a year
+   ahead). Never choose **No expiration**. GitHub emails you before a token
+   runs out; then the admin asks you to sign in again with a new one.
 5. **Repository access**: choose **Only select repositories**, then pick
    **websiteAnjora-India-website-design**.
 6. **Permissions**: check that **Contents** says **Read and write**. Do not
    add anything else.
 7. Tap **Generate token**, then confirm.
 8. Copy the token. It starts with `github_pat_`. GitHub shows it only once.
-9. Go back to the admin, paste the token into the box and tap **Sign In**.
+9. Switch back to the admin's tab, paste the token into the box and tap
+   **Sign In**.
 
 You stay signed in on that browser. On another phone or computer, sign in
 there once too, with a new token made the same way.
 
 **Keep the token secret.** Anyone who has it can change the website.
 Never send it by WhatsApp, email or chat, and never paste it anywhere except
-the admin. If a token may have leaked, delete it on GitHub: your profile
-picture → **Settings** → **Developer settings** → **Personal access tokens**
-→ **Fine-grained tokens** → the token → **Delete**. Then make a new one.
+the admin. If a token may have leaked, or a phone is lost, delete that token
+on GitHub: your profile picture → **Settings** → **Developer settings** →
+**Personal access tokens** → **Fine-grained tokens** → the token →
+**Delete**. Then make a new one.
 
 ### If you are not the owner
 
 A team member whose own GitHub account has been added to the website as a
-collaborator needs a different kind of token, because the website belongs to
-someone else's account:
+collaborator needs a different kind of token ("classic"), because the
+website belongs to someone else's account:
 
 1. Open https://github.com/settings/tokens/new while signed in to your own
    GitHub account.
-2. Type a note (for example `ANJORA admin`), pick an expiration, tick the
-   **repo** box and tap **Generate token**.
-3. Copy the token (it starts with `ghp_`) and paste it into the admin.
+2. Type a note (for example `ANJORA admin, my laptop`) and choose **90
+   days** as the expiration (never **No expiration**).
+3. Tick the **repo** box and tap **Generate token**.
+4. Copy the token (it starts with `ghp_`) and paste it into the admin.
+
+Be careful with this kind of token: it can change **every** repository your
+GitHub account can change, not only this website. Use it only for this
+admin, keep it secret, and delete it (GitHub → **Settings** → **Developer
+settings** → **Personal access tokens** → **Tokens (classic)**) when you no
+longer need it.
 
 Ask your developer if you need to be added as a collaborator first.
 
@@ -81,12 +103,13 @@ Ask your developer if you need to be added as a collaborator first.
 
 ## 3. Add a project
 
-Only add real work that the client has agreed you can show. Never make up
-clients, results, numbers or quotes.
+Only add real work that the client has approved for public display (see the
+note at the top). Never make up clients, results, numbers or quotes.
 
 1. Open **Projects** and tap **New** (on a phone: the round blue pencil
    button at the bottom).
-2. Fill in the form. Fields with a red star are required.
+2. Fill in the form. Fields with a red star must be filled in. The two
+   switches, **Show on home page** and **Hide from website**, can stay off.
    - **Project title**: the heading of the project page, up to 70
      characters. Example: "Festive campaign for Brand Name".
    - **Client**: the client's name, written the way they write it.
@@ -98,20 +121,27 @@ clients, results, numbers or quotes.
    - **Short summary**: one or two sentences, 50 to 200 characters. It is
      shown on project cards and in Google results.
    - **Cover image** (optional but recommended): tick **Add Cover image**,
-     then drop a picture on the box or tap **Browse**. Then fill in
-     **Describe the cover image** (see "Image descriptions" below). Without a
-     cover, the website shows a simple ANJORA-coloured panel.
-   - **More images** (optional): tap **Add image** for each extra picture,
-     up to 12, and describe each one. They appear on the project page in
-     this order: use the up and down arrows on a picture to move it.
+     then tap **Browse**. A **Select Image** window opens. For a new project
+     it says "No files found", which is normal. Tap **Upload**, choose the
+     picture, then tap **Insert**. (On a computer you can also drag a
+     picture onto the box.) Then fill in **Describe the cover image** (see
+     "Image descriptions" below). Without a cover, the website shows a
+     simple ANJORA-coloured panel.
+   - **More images** (optional): tap **Add image**, then **Browse** →
+     **Upload** → choose the picture → **Insert**, and describe it. Repeat
+     for each picture, up to 12. They appear on the project page in this
+     order: to change it, use the ↑ and ↓ arrows on the picture's grey bar.
    - **Case study** (optional): the story of the project in short
      paragraphs, for example the challenge, the idea, what you made and the
-     result. Use **Heading 2** (the ¶ menu) for section titles.
+     result. Press **Enter** to start a new paragraph (a line break made
+     with Shift+Enter is joined into one line on the website). Use
+     **Heading 2** (the ¶ menu) for section titles. If you copy text from
+     Word or Google Docs, paste it as plain text (Ctrl+Shift+V, on a Mac
+     Cmd+Shift+V) and add the headings again in the admin.
    - **Show on home page**: see section 5.
    - **Position**: see section 5. Leave it at 100 if you are not sure.
-   - **Hide from website**: leave it off to publish. Turn it on to save the
-     project without showing it yet, for example while you wait for the
-     client's approval.
+   - **Hide from website**: leave it off to publish. Turn it on to take a
+     project off the website without deleting it (see section 6).
 3. Tap **Save** (top right).
 
 If something is missing or too long, the field turns red with a short
@@ -120,15 +150,31 @@ message, and the project is not saved until you fix it.
 The website updates by itself **a few minutes** after you save (see
 section 7).
 
+### The project's web address
+
 The web address of the project is made from the title the first time you
 save, for example `anjoraindia.com/portfolio/festive-campaign-for-brand-name/`.
 It stays the same afterwards, even if you change the title, so links that
 people have shared keep working.
 
+A title written only in Hindi (Devanagari) letters would get a random
+address such as `/portfolio/e15a0ba515d5/`. For such a title, or to choose
+a shorter address, set it yourself **before the first save**:
+
+- On a computer: tap the **Slug** icon (a label shape) on the right edge of
+  the screen. On a phone: tap **⋮** (top right) → **Slug**.
+- Tap the pencil, type the address in lowercase English letters, numbers
+  and hyphens (for example `diwali-campaign-2025`), then tap **✓** (or
+  press Enter).
+- Then tap **Save**. After the first save the address can no longer be
+  changed.
+
 ### Images
 
 - Use JPG, PNG or WebP. Photos from a phone work too.
-- **Cover**: landscape, about 1600 × 1000 pixels or bigger.
+- **Cover**: landscape, at least 2000 pixels wide. Keep the main subject in
+  the middle: project cards show the cover trimmed to a 4:3 shape, and link
+  previews on WhatsApp or LinkedIn trim the top and bottom.
 - **More images**: landscape, portrait and square all work. Landscape
   pictures are shown full width, others two side by side.
 - You do not need to resize anything. The admin shrinks big pictures and
@@ -137,6 +183,10 @@ people have shared keep working.
 - One picture can be up to 5 MB after that conversion. If a picture is
   refused, export it smaller (for example 2000 pixels wide) and try again.
 - Use real work only: no stock photos.
+- Add pictures only from inside a project. You can ignore the **Assets**
+  tab (the picture icon): files uploaded there are not shown on the
+  website. It also lists a file called `_TEMPLATE.md`, a note for your
+  developer: leave it alone.
 
 ### Image descriptions
 
@@ -155,13 +205,23 @@ picture.
 2. Change what you need.
 3. Tap **Save**.
 
-To replace a picture, tap **Replace** under it. To remove one of the
-**More images**, tap the bin icon (**Remove**) on that picture. To remove the
-cover, untick **Add Cover image**.
+To replace a picture, tap **Replace** next to it. To remove one of the
+**More images**, tap the **✕** at the right end of that picture's grey bar.
+To remove the cover, untick **Add Cover image**.
 
 To start a new project from an existing one: open it, tap the **⋮** menu at
-the top right and choose **Duplicate**. Change the title and the details,
-then save. The pictures are copied too.
+the top right and choose **Duplicate** (on a computer: **Duplicate
+Entry**). Change the title and the details, then save. The pictures are
+copied too.
+
+### If you leave before saving
+
+Nothing reaches the website until you tap **Save**. The ← arrow at the top
+left and closing the tab both leave the project **without asking**. What
+you typed is kept on that phone or computer only: the admin shows "Draft
+backup saved.", and the next time you open the same project (or tap **New**
+again) it asks **Restore Draft**. Tap **Restore** to carry on where you
+stopped, then **Save**. **Discard** throws those changes away.
 
 ---
 
@@ -189,14 +249,19 @@ The project disappears from the website but stays in the admin, marked
 save. The **Filter** menu above the list can show only hidden projects, or
 only the ones on the website.
 
-**Delete** (permanent):
+Hidden is not private: a hidden project and its pictures can still be seen
+on GitHub (see the note at the top).
+
+**Delete**:
 
 1. Open the project.
-2. Tap the **⋮** menu at the top right, then **Delete**, and confirm.
+2. Tap the **⋮** menu at the top right, then **Delete** (on a computer:
+   **Delete Entry**), and confirm with **Delete**.
 
-This deletes the project **and its pictures**. It cannot be undone in the
-admin. (Your developer can still recover it from GitHub's history if
-needed.) If you are not sure, hide it instead.
+This deletes the project **and its pictures** from the admin and the
+website. It cannot be undone in the admin. It stays in GitHub's history,
+where your developer can still recover it, and where anyone who looks can
+still find it. If you are not sure, hide it instead.
 
 ---
 
@@ -206,8 +271,11 @@ Every save goes to GitHub, and the website rebuilds itself. This usually
 takes **3 to 5 minutes**. Then reload the page on the website.
 
 Each project in the list has a small arrow icon on the right that opens its
-page on the website. **Live Site** in the account menu (top right) opens the
-website itself.
+page on the website. For a **new** project it opens the home page until
+the rebuild has finished: that is normal, wait a few minutes and try again.
+
+**Live Site** opens the website itself. On a computer it is in the account
+menu (your picture, top right). On a phone, tap **Menu** (≡, bottom right).
 
 If a change does not appear after 10 minutes:
 
@@ -221,8 +289,9 @@ If a change does not appear after 10 minutes:
 
 ## 8. Sign out
 
-Tap the account icon at the top right, then **Sign Out**. Do this on any
-phone or computer that other people use.
+On a computer, tap your account picture at the top right, then **Sign
+Out**. On a phone, tap **Menu** (≡) at the bottom right, then **Sign Out**.
+Do this on any phone or computer that other people use.
 
 ---
 
@@ -230,9 +299,11 @@ phone or computer that other people use.
 
 | What you see | What to do |
 |---|---|
-| Sign-in fails, or "Bad credentials" | The token was copied incompletely, has expired or was deleted. Make a new one (section 2). |
-| Signed in, but saving fails or projects do not load | The token does not include the website, or lacks **Contents: Read and write**. Make a new one and choose **Only select repositories** → **websiteAnjora-India-website-design**. |
-| **Save** is grey | Nothing has changed yet, or a field is red. Fix the red fields. |
+| "The provided token is invalid. Please check and try again." | The token was copied incompletely, has expired or was deleted. Make a new one (section 2). |
+| "You don’t have access to…" or "You don’t have write access to…" the repository | The token does not include the website, or Contents is not "Read and write". Make a new one: **Only select repositories** → **websiteAnjora-India-website-design**, **Contents: Read and write**. |
+| **Save** is grey | Nothing has changed yet. |
+| "One field has an error. Please correct it to save the entry." (or "… fields have errors …") | Scroll to the field marked in red, fix it, and tap **Save** again. |
 | A picture is refused | Use JPG, PNG or WebP under 5 MB (section 3, Images). |
-| "Draft backup saved" | Normal. The admin keeps unsaved typing in case the page closes. Tap **Save** to publish. |
+| "Draft backup saved." or **Restore Draft** | Your unsaved typing was kept. Tap **Restore** to continue, then **Save** (section 4). |
+| A new project's arrow icon opens the home page | The website has not finished rebuilding. Wait a few minutes (section 7). |
 | The website did not change | Wait 5 minutes, then follow section 7. |

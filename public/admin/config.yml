@@ -7,7 +7,12 @@
 # Only the portfolio can be edited here. Saving commits to GitHub, and Render
 # redeploys the site a few minutes later. Every rule below mirrors the
 # portfolio schema in src/content.config.ts, so an entry saved here cannot
-# break the website build: change the two together.
+# break the website build: change the two together. The case study (Markdown
+# body) is tidied at build time by portfolioBodyGuard in astro.config.mjs.
+#
+# The repository is public: everything saved here, hidden projects and
+# their images included, can be read on GitHub, and deleted projects stay in
+# its history. The owner guide says so; see README.md → "Security".
 
 backend:
   name: github
@@ -53,6 +58,9 @@ media_libraries:
           height: 2400
       # Checked after the conversion above.
       max_file_size: 5000000
+  # No stock photo libraries: the portfolio shows real work only (and the
+  # admin's Content-Security-Policy would block them anyway).
+  stock_assets: false
 
 slug:
   encoding: ascii
@@ -62,14 +70,20 @@ slug:
 output:
   # Leave empty optional fields out of the file, as Astro's schema expects.
   omit_empty_optional_fields: true
+  yaml:
+    # Quote every string. Unquoted, a title, client or alt text such as
+    # "2025-01-26" would be read back by Astro as a date and fail the build.
+    # Numbers and true/false stay unquoted.
+    quote: double
 
 collections:
   - name: portfolio
     label: Projects
     label_singular: Project
     description: >-
-      Your portfolio on anjoraindia.com/portfolio/. Only add real work you
-      have the client's permission to show. Saved changes appear on the
+      Your portfolio on anjoraindia.com/portfolio/. Only add real work the
+      client has approved for public display: everything saved here, hidden
+      projects too, can also be seen on GitHub. Saved changes appear on the
       website a few minutes later.
     icon: work
     folder: src/content/portfolio
@@ -83,11 +97,15 @@ collections:
     create: true
     delete: true
     identifier_field: title
-    # The web address comes from the title when a project is first saved
-    # (/portfolio/<slug>/) and then stays the same, so links keep working.
+    # The web address (/portfolio/<slug>/) is filled in from the title. It
+    # can be changed in the Slug panel before the first save (e.g. for a
+    # title in Hindi, which would otherwise get a random address) and then
+    # stays the same, so links keep working.
     slug:
       template: '{{title}}'
-      editable: false
+      editable: [create]
+      hint: The end of the project's web address, as in anjoraindia.com/portfolio/festive-campaign/. Filled in from the title. You can change it before the first save, but not afterwards.
+      pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', 'Use lowercase English letters, numbers and hyphens only, e.g. diwali-campaign-2025']
     # No year here: the list would show it as a number with a comma ("2,026").
     summary: "{{draft | ternary('Hidden · ', '')}}{{title}} · {{client}}"
     thumbnail: [cover.image, gallery.*.image]
@@ -176,7 +194,7 @@ collections:
         label: Cover image
         widget: object
         required: false
-        hint: The main picture, shown on project cards and at the top of the project page. Use a landscape image, about 1600 × 1000 pixels, JPG or WebP. Without one, a simple ANJORA-coloured panel is shown instead.
+        hint: The main picture, shown at the top of the project page and on project cards. Use a landscape picture at least 2000 pixels wide (JPG, PNG or WebP), with the important part in the middle. Cards trim the sides to a 4:3 shape, and WhatsApp or LinkedIn previews trim the top and bottom. Without one, a simple ANJORA-coloured panel is shown instead.
         fields:
           - name: image
             label: Image
@@ -218,11 +236,13 @@ collections:
         modes: [rich_text]
         buttons: [bold, italic, link, heading-two, heading-three, bulleted-list, numbered-list, quote]
         editor_components: []
-        hint: Optional. Tell the story in short paragraphs, for example the challenge, the idea, what you made and the result. Use “Heading 2” for section titles. Only mention results and quotes the client has approved.
+        hint: Optional. Tell the story in short paragraphs, for example the challenge, the idea, what you made and the result. Press Enter for a new paragraph. Use “Heading 2” for section titles. When copying from Word or Google Docs, paste as plain text (Ctrl+Shift+V, on a Mac Cmd+Shift+V). Only mention results and quotes the client has approved.
 
       - name: featured
         label: Show on home page
         widget: boolean
+        # Not "required": a red star would read as "must switch on".
+        required: false
         default: false
         hint: The home page shows up to 3 of these projects, the ones with the lowest Position number.
 
@@ -239,8 +259,9 @@ collections:
       - name: draft
         label: Hide from website
         widget: boolean
+        required: false
         default: false
-        hint: Turn on to keep the project saved here but off the website, e.g. while you wait for the client’s approval. Turn off to show it again.
+        hint: Turn on to take the project off the website but keep it here. It can still be seen on GitHub, so only save work the client has approved. Turn off to show it again.
 
   # Read-only list of the 11 services, used by "Services used" above.
   # Hidden from the menu: services are edited in code, not here.
